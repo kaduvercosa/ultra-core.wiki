@@ -14,6 +14,8 @@ vulture ultra_core --min-confidence 80
 
 Os testes ficam em `tests/` e são offline; o projeto marca testes unitários sem rede real. `pyproject.toml` configura pytest, Ruff com `E9,F` e limite de linha 110, mypy com Python 3.10 e baseline parcial, e Vulture. `ultra_core.letras.engine`, `ultra_core.letras.provedores_extra` e `ultra_core.http_resiliente` estão atualmente na lista `ignore_errors` do mypy. No workflow `qualidade.yml`, mypy e Vulture são `continue-on-error`; o Ruff é etapa bloqueante.
 
+Para rodar isoladamente os testes do preflight de diretórios, use `python -m pytest -q tests/test_auxiliares_destinos.py`. Eles exercitam criação e escrita real no destino, remoção do arquivo temporário, fallback e motivo, causas de falha e chamadas concorrentes no mesmo diretório.
+
 ## CI, plataformas e publicação
 
 O workflow `tests.yml` roda em Ubuntu para Python 3.10, 3.11, 3.12 e 3.13 em pushes, pull requests e execução manual. Há também `workflow_call` para outros workflows. `qualidade.yml` roda em pushes e pull requests para `main`/`master`, semanalmente e manualmente. `pypi.yml` publica após release publicada ou execução manual, em `ubuntu-latest` com Python 3.12 e trusted publishing; os testes são executados antes da publicação.
@@ -22,7 +24,7 @@ O metadado do pacote marca o sistema operacional como independente, mas os workf
 
 ## Estado das versões
 
-No repositório auditado, `ultra_core.__version__` e a tag Git `v0.8.3` identificam a versão `0.8.3`. O README ainda rotula a lista de recursos como `0.8.2`; o CHANGELOG tem seção de desenvolvimento e releases publicadas até `0.8.2`, mas não uma nota publicada de `0.8.3`. Portanto, o código confirma a versão marcada, mas as notas disponíveis não descrevem de forma completa o conteúdo dessa release. Não use o README/CHANGELOG isoladamente como prova de que todos os recursos listados correspondem à tag `v0.8.3`.
+No checkout auditado, `ultra_core.__version__` declara `0.8.4`, e o README associa o preflight `ultra_core.auxiliares.destinos` a essa versão. A tag Git mais recente disponível localmente é `v0.8.3`; o CHANGELOG tem entradas de release até `0.8.2` e não descreve uma seção de release para `0.8.3` ou `0.8.4`. A versão do código e o README não confirmam que `0.8.4` tenha sido publicada no PyPI. Verifique o PyPI antes de anunciar publicação.
 
 As APIs estão na série 0.x e podem mudar entre versões menores. Consumidores devem declarar uma faixa compatível e conferir a versão publicada antes de atualizar.
 

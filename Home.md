@@ -6,7 +6,7 @@ O **ultra-core** é a biblioteca compartilhada que concentra partes reutilizáve
 pip install ultra-core
 ```
 
-Requer Python 3.10 ou superior. O pacote declara licença GPL-3.0-or-later. O código identifica a versão como `0.8.3`; o README ainda descreve o conjunto de recursos como `0.8.2` e o CHANGELOG não registra uma seção publicada para `0.8.3`. Consulte [[Desenvolvimento e versões]] para essa divergência.
+Requer Python 3.10 ou superior. O pacote declara licença GPL-3.0-or-later. O checkout auditado identifica a versão como `0.8.4`; a tag Git mais recente disponível localmente é `v0.8.3`, e o CHANGELOG não tem seção de release para `0.8.4`. Isso não confirma publicação no PyPI. Consulte [[Desenvolvimento e versões]] para o estado do código e das notas.
 
 ## Mapa dos módulos
 
@@ -21,7 +21,7 @@ Requer Python 3.10 ou superior. O pacote declara licença GPL-3.0-or-later. O c�
 | `ultra_core.replaygain` | Análise local EBU R128 com FFmpeg opcional; não altera o áudio. |
 | `ultra_core.apple` | Busca de capa Apple/iTunes com regras de identidade e links Apple Music. |
 | `ultra_core.musicbrainz` | Busca opcional de IDs MusicBrainz com correspondência estrita. |
-| `ultra_core.auxiliares` | Tracklist, relatórios JSON/HTML, índice JSONL e escrita atômica. |
+| `ultra_core.auxiliares` | Tracklist, relatórios JSON/HTML, índice JSONL, escrita atômica e preflight neutro de diretórios com fallback fornecido pelo consumidor. |
 | `ultra_core.http_cliente` e `ultra_core.http_resiliente` | Fábricas de clientes HTTP e repetição seletiva de requisições transitórias. |
 
 A descrição, os limites e as APIs de cada área estão em [[Módulos]]. Para instalar e usar as opções comuns, consulte [[Instalação e uso]]. Para integrar outro aplicativo e definir o que permanece sob seu controle, consulte [[Adotar em outro serviço]].
@@ -30,7 +30,7 @@ A descrição, os limites e as APIs de cada área estão em [[Módulos]]. Para i
 
 O pacote recebe opções, metadados e caminhos de quem o chama. Não lê credenciais nem decide como cada downloader conversa com seu serviço. Recursos específicos do aplicativo, como interface interativa baseada em `prompt_toolkit`, montagem de tags diretamente de APIs de streaming e escolha do destino de arquivos, continuam no consumidor.
 
-O ultra-core não implementa integração com iCloud nem escolhe entre iCloud e armazenamento local do dispositivo. Ele opera sobre os caminhos que o aplicativo consumidor fornece. A localização, sincronização, permissões e estratégia de armazenamento são definidas pelo consumidor e pelo ambiente em que ele roda.
+`ultra_core.auxiliares.destinos` testa a escrita real e a limpeza no caminho escolhido pelo consumidor; se esse caminho falhar, pode testar o fallback que o consumidor passou. O core não escolhe defaults, nem define caminhos para iOS/iCloud ou outros runtimes. A localização, sincronização, permissões e estratégia de armazenamento são decisões do consumidor e do ambiente em que ele roda. Veja [[Módulos#ultra_coreauxiliares|detalhes da API]] e [[Adotar em outro serviço#preflight-do-diretório-de-downloads|exemplo de integração]].
 
 As dependências obrigatórias são Python puro (`httpx`, `mutagen` e `tqdm`). Pillow e rapidfuzz são opcionais; FFmpeg é um executável opcional para ReplayGain. A intenção de compatibilidade com a-Shell/iOS e iPadOS não equivale a uma matriz de testes nesses sistemas. Os limites de plataforma estão em [[Instalação e uso]].
 

@@ -36,13 +36,42 @@ O caminho é entregue pelo consumidor. A mesma regra vale para o banco, arquivos
 
 ## Armazenamento e iCloud
 
-O ultra-core não escolhe entre iCloud e armazenamento do dispositivo, não acessa APIs do iCloud e não sincroniza arquivos. Ele recebe caminhos locais e trabalha com eles por meio de APIs Python/SQLite. Se um caminho pertence a uma pasta sincronizada, a decisão e o comportamento de disponibilidade/sincronização pertencem ao aplicativo consumidor e ao sistema operacional. Não se deve atribuir essa escolha ao núcleo.
+O ultra-core não escolhe entre iCloud e armazenamento do dispositivo, não acessa APIs do iCloud e não sincroniza arquivos. Ele recebe caminhos locais e trabalha com eles por meio de APIs Python/SQLite. Se um caminho pertence a uma pasta sincronizada, a decisão e o comportamento de disponibilidade/sincronização pertencem ao aplicativo consumidor e ao sistema operacional. A API de preflight abaixo apenas verifica os caminhos que o consumidor já resolveu; não conhece defaults, configuração, iOS, iCloud nem runtime.
+
+## Preflight do diretório de downloads
+
+Desde a API descrita no README como parte da versão 0.8.4, `ultra_core.auxiliares.destinos` oferece uma checagem reutilizável de gravação. O consumidor escolhe o caminho preferido e calcula o fallback apropriado para seu aplicativo e runtime antes de chamar o core. O core cria diretórios ausentes, grava e remove um arquivo temporário exclusivo no destino para testar a operação real, e só tenta o fallback se o preferido não puder ser preparado.
+
+```python
+from ultra_core.auxiliares.destinos import (
+    DownloadDirectoryUnavailableError,
+    prepare_download_directory,
+)
+
+# Resolver ambos no aplicativo; nenhum deles é escolhido pelo core.
+preferido = caminho_resolvido_pelo_aplicativo
+fallback = fallback_escolhido_para_este_runtime
+
+try:
+    destino = prepare_download_directory(preferido, fallback)
+except DownloadDirectoryUnavailableError as erro:
+    # erro.preferred_error e erro.fallback_error preservam as duas causas.
+    raise RuntimeError(f"Nenhum destino de download disponível: {erro}") from erro
+
+diretorio_efetivo = destino.path
+if destino.fallback_used:
+    registrar_aviso("Destino preferido indisponível", destino.reason)
+```
+
+`DownloadDirectory` informa o caminho efetivo em `path`, se houve fallback em `fallback_used` e o motivo da falha do preferido em `reason`. Se o aplicativo não conseguiu resolver o preferido antes de obter um caminho, pode passar `preferred=None` e a exceção original em `preferred_error`; o caminho de fallback continua sendo obrigatório. Se preferido e fallback forem iguais, o destino é testado uma vez.
+
+Os testes em `tests/test_auxiliares_destinos.py` verificam escrita real e limpeza do arquivo temporário, criação de pasta, fallback com preservação de `reason`, exposição das causas quando ambos falham e concorrência no mesmo diretório. Eles usam diretórios temporários locais e não testam disponibilidade de iCloud ou de plataformas específicas.
 
 ## Dependências e limites de integração
 
 As dependências obrigatórias são `httpx`, `mutagen` e `tqdm`, todas empacotadas como dependências Python. Pillow (`covers`) e `rapidfuzz` (`speed`) são extras opcionais com fallback; FFmpeg só é necessário para ReplayGain e não é instalado pelo pacote. O projeto requer Python 3.10+. CI testa Ubuntu com Python 3.10–3.13; a intenção de funcionar no a-Shell/iOS/iPadOS não constitui teste nesses dispositivos.
 
-As interfaces do pacote ainda estão na série 0.x. Confira `CHANGELOG.md` e `__version__` antes de fixar uma versão. Há uma divergência no estado auditado: o código e a tag Git marcam `0.8.3`, enquanto o README e a seção de releases do CHANGELOG ainda descrevem `0.8.2`. Veja [[Desenvolvimento e versões]].
+As interfaces do pacote ainda estão na série 0.x. O checkout auditado declara `__version__` como `0.8.4`, enquanto a tag Git mais recente disponível localmente é `v0.8.3` e o CHANGELOG não tem seção de release para `0.8.4`. Esses dados não confirmam publicação no PyPI. Confira [[Desenvolvimento e versões]] e a página do PyPI antes de comunicar uma release publicada.
 
 ## Verifique comportamentos que pertencem ao consumidor
 

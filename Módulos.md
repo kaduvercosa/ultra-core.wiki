@@ -78,6 +78,10 @@ Pillow é extra opcional `covers`: permite comparar a imagem por hash/cor. Sem P
 
 A busca é opt-in no aplicativo consumidor. `lookup_by_isrc()` encontra IDs por ISRC; `lookup_matching()` só devolve correspondência quando título, versão, álbum e artistas batem com os dados da faixa. O UPC pode identificar a edição; divergências ou resultados ambíguos não produzem associação. A consulta usa a API pública, exige User-Agent identificável, permite injetar cliente/fábrica HTTP e impõe uma requisição por segundo com cache em memória. Falhas viram ausência de resultado; a biblioteca não ativa a opção por conta própria nem escreve tags no arquivo.
 
+## `ultra_core.http_cliente`
+
+`make_sync_client()` e `make_async_client()` criam clientes HTTPX padrão para consumidores que não injetam a própria sessão. O cliente síncrono usa timeout de 30 segundos. O assíncrono usa timeout de 60 segundos, conexão de 10 segundos, redirects e pool limitado; HTTP/2 é ativado quando `h2` está instalado. O consumidor ainda pode fornecer cliente ou fábrica próprios para configurar proxy, sessão e demais políticas.
+
 ## `ultra_core.auxiliares`
 
 `tracklist` gera `<Álbum> - Tracklist.txt` e pode anexar letras sincronizadas. A configuração comum `no_credits` é interpretada pelo consumidor para decidir se chama essa geração.
@@ -85,3 +89,7 @@ A busca é opt-in no aplicativo consumidor. `lookup_by_isrc()` encontra IDs por 
 `relatorio` mantém `.report.json` como fonte de estado, atualiza status de faixa e progresso e pode produzir `report.html` ao finalizar. O HTML é uma visualização; falha ao gerá-lo é registrada sem interromper o fluxo de download. `report_viewer` também pode ser executado com `python -m ultra_core.auxiliares.report_viewer` para renderizar um JSON existente. A página gerada é offline, com CSS/SVG embutidos e sem JavaScript.
 
 `collection_index.jsonl` registra itens da coleção. `eventos` pode ser injetado para evitar duplicar eventos emitidos pelo consumidor. `arquivos` fornece escrita atômica de texto, bytes e JSON, substituição atômica e remoção segura. Esses módulos recebem diretórios e dados do consumidor; não escolhem o destino nem sincronizam arquivos com nuvem. Os relatórios são gerados quando as funções correspondentes são chamadas pelo aplicativo.
+
+`destinos` oferece `ensure_writable_directory()` e `prepare_download_directory()` para validar destinos de download já resolvidos pelo consumidor. A validação cria a pasta se necessário e faz uma escrita real em arquivo temporário exclusivo dentro dela; depois fecha e remove o arquivo. Não usa `os.access()` como substituto para escrita real. `prepare_download_directory()` tenta primeiro `preferred` e usa o `fallback` fornecido pelo aplicativo somente se o primeiro caminho falhar. Retorna `DownloadDirectory(path, fallback_used, reason)`; se nenhum caminho puder ser preparado, lança `DownloadDirectoryUnavailableError`, com as duas causas disponíveis.
+
+O núcleo não escolhe defaults, não lê configuração e não decide entre iOS, iCloud ou outro runtime. O consumidor resolve os caminhos e a política de fallback. Se a resolução do caminho preferido falhou antes de produzir um caminho, o consumidor pode passar `preferred=None` e a exceção em `preferred_error`; ainda fornece explicitamente o fallback. Veja o exemplo de integração em [[Adotar em outro serviço#preflight-do-diretório-de-downloads|preflight do diretório de downloads]]. Os testes offline em `tests/test_auxiliares_destinos.py` cobrem criação do destino, fallback e `reason`, causas de erro e remoção dos arquivos temporários, inclusive em chamadas concorrentes.
