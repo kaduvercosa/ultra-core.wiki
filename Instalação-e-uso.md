@@ -1,17 +1,30 @@
 # Instalação e uso
 
-Se você só quer **baixar música**, instale um dos programas: o `ultra-core` vem junto como dependência. Instale o núcleo sozinho se for desenvolver algo em cima dele.
+Se você quer baixar música com um dos programas consumidores, instale o programa, que declara o ultra-core como dependência. Instalar `ultra-core` sozinho disponibiliza uma biblioteca Python; não instala um downloader nem uma interface de linha de comando geral.
 
 ```bash
-pip install ultra-core
-pip install "ultra-core[covers]"   # Pillow: prova a identidade da capa Apple pela imagem
-pip install "ultra-core[speed]"    # rapidfuzz: acelera o fuzzy do scan (sem ele, difflib)
-pip install "ultra-core[all]"      # os dois
+python -m pip install ultra-core
 ```
 
-## Exemplos
+O pacote requer **Python 3.10 ou superior**. As dependências obrigatórias declaradas são `httpx>=0.24`, `mutagen>=1.45` e `tqdm>=4.62`. Elas são pacotes Python, sem etapa de compilação exigida pelo projeto.
 
-**Terminal e cabeçalho de download**
+## Extras opcionais
+
+```bash
+python -m pip install "ultra-core[covers]"  # Pillow: comparação visual de capas Apple
+python -m pip install "ultra-core[speed]"   # rapidfuzz: acelera fuzzy do scan
+python -m pip install "ultra-core[all]"     # covers + speed
+```
+
+Sem Pillow, a imagem da capa Apple não tem prova visual; as verificações de texto e metadados permanecem. Sem `rapidfuzz`, o scan usa `difflib`. FFmpeg não é extra nem dependência Python: é necessário apenas para a análise de ReplayGain e deve estar disponível no `PATH` ou ser passado à função.
+
+O `pyproject.toml` declara Python 3.10–3.13 e classifica o pacote como independente de sistema operacional. O workflow de testes executa Linux/Ubuntu com Python 3.10, 3.11, 3.12 e 3.13. A compatibilidade com a-Shell em iOS/iPadOS é uma decisão de projeto indicada pelos comentários e dependências; não há matriz de testes nesses dispositivos. Os workflows também não executam testes em Windows ou macOS.
+
+## Uso das APIs
+
+O núcleo fornece funções e classes que o consumidor chama; a maior parte dos módulos não tem comandos próprios. Exemplos mínimos:
+
+### Terminal e configuração
 
 ```python
 from ultra_core.configuracao import ler_config, ler_valores
@@ -22,7 +35,9 @@ ui = TerminalUI(accent=valores["accent_color"], estilo_caixa="round")
 ui.header("ÁLBUM", [("Título", titulo), ("Qualidade", qualidade)])
 ```
 
-**Gravar tags**
+O chamador escolhe o arquivo e a seção. Para ler ou editar opções sem importar lógica específica de serviço, use `ler_config()`, `ler_valores()`, `obter()`, `definir()` e `completar()`. Erros de tipo ou faixa são reportados por `ErroConfig`; as opções específicas do aplicativo entram como `extras`.
+
+### Gravar tags
 
 ```python
 from ultra_core.tags import OpcoesTags, VocabularioServico, gravar_tags
@@ -32,12 +47,18 @@ vocabulario = VocabularioServico(
     chave_id_faixa="MEUSERVICOTRACKID",
     links=(("Faixa MeuServico:", "MEUSERVICO_TRACK_URL", "MeuServico (faixa)"),),
 )
-gravar_tags("faixa.flac", {"TITLE": "Faixa", "ARTIST": "A, B"},
-            capa=bytes_da_capa, opcoes=OpcoesTags(idioma_uslt="pt"),
-            vocabulario=vocabulario)
+gravar_tags(
+    "faixa.flac",
+    {"TITLE": "Faixa", "ARTIST": "A, B"},
+    capa=bytes_da_capa,
+    opcoes=OpcoesTags(idioma_uslt="pt"),
+    vocabulario=vocabulario,
+)
 ```
 
-**Buscar letras**
+Os formatos de tags aceitos são FLAC, MP3 e M4A/MP4. O padrão preserva tags existentes que não foram mencionadas; consulte [[Módulos#ultra_coretags|Tags]] para opções de remoção e mapeamentos.
+
+### Letras sincronizadas
 
 ```python
 from ultra_core.letras import LyricsEngine, OpcoesLetra
@@ -46,19 +67,57 @@ engine = LyricsEngine(
     settings=OpcoesLetra(lyrics_translation_lang="pt"),
     user_agent="meu-programa/1.0 (https://exemplo.invalid)",
 )
+try:
+    resultado = engine.fetch_and_inject(
+        "faixa.flac", artista, titulo, album,
+        save_lrc=True, embed_lyrics=True,
+        duration=duracao_segundos, isrc=isrc, upc=upc,
+    )
+finally:
+    engine.close()
 ```
 
-**Qualidade real e ReplayGain**
+`LyricsEngine` só aceita letras sincronizadas. O consumidor entrega os dados disponíveis e decide se embute a letra e/ou grava o `.lrc`. Uma sessão HTTP externa, se injetada, continua pertencendo ao consumidor. A cascata, fontes e ressalvas estão em [[Módulos#ultra_coreletras|Letras]].
+
+### Qualidade medida e ReplayGain
 
 ```python
 from ultra_core.qualidade import agregar_qualidades, sondar_qualidade
 from ultra_core.replaygain import analisar_replaygain
 
 agregado = agregar_qualidades(sondar_qualidade(p) for p in arquivos)
-pasta = f"{album} {agregado.tag_pasta}"      # "Álbum [FLAC 24/96 · 16/44.1]"
-medicao = analisar_replaygain("faixa.flac")  # None se não houver FFmpeg ou medida útil
+rotulo_pasta = agregado.tag_pasta
+medicao = analisar_replaygain("faixa.flac")  # None se não houver medição válida
 ```
 
-## Variáveis de ambiente
+ReplayGain não altera o arquivo nem grava tags. Quem chama decide o uso da medição.
 
-`ULTRA_CORE_MXM_TRADUCAO=off` e `ULTRA_CORE_MXM_ISRC=off` desligam a tradução e o ISRC do Musixmatch. Os nomes antigos `QOBUZ_DL_MXM_*` continuam aceitos.
+## Opções comuns de configuração
+
+`CHAVES_COMUNS` define tipos, defaults e migrações. `directory` e `quality` são escolhas do programa/serviço e não têm default universal no núcleo. Os principais defaults comuns são:
+
+| Área | Chaves e defaults declarados |
+|---|---|
+| Interface | `accent_color` usa o accent padrão; `interactive_layout=auto`; `interactive_sort_date=false`; `progress_bar=true`; `progress_json=false`. |
+| Download/rede | `allow_quality_fallback=true`; `default_limit=500`; `max_workers=3` (limites 1–16); `delay=0`; `retries=5` (limites 1–10); `requests_per_minute=240`. |
+| Nomes | `folder_format`, `track_format`, `multiple_disc_track_format` e `playlist_folder` usam os templates publicados no módulo `biblioteca.nomes`. |
+| Capas | `embed_art=true`; `save_cover_file=true`; `embedded_art_size=org`; `saved_art_size=org`; `og_cover=true`. |
+| Arquivos auxiliares | `no_credits=false`; relatórios JSON/HTML e índice da coleção não têm chave comum para desligá-los. |
+| MusicBrainz | `musicbrainz=false`; o consumidor ainda precisa chamar a busca para usar a função. |
+| Letras | `lyrics=true`; `save_lrc=true`; `lyrics_providers` vazio (todas as fontes); `lyrics_word_sync=false`; `lyrics_translation_lang=pt`. |
+| Estado | `no_database=false`; `write_sentinel=true`; `disable_keyring=false`. |
+
+A migração reconhece chaves históricas como `default_quality` → `quality`, `no_fallback` → `allow_quality_fallback`, `fetch_lyrics`/`embed_lyrics` → `lyrics`, `no_lrc_files` → `save_lrc`, `cover_size` → tamanhos de capa embutida e salva e `default_folder` → `directory`. Se a chave nova estiver presente, ela prevalece. Leia `CHAVES_COMUNS` no código para tipos, limites e descrições exatas.
+
+## Variáveis de ambiente reconhecidas pelo núcleo
+
+- `ULTRA_CORE_MXM_TRADUCAO=off` desativa a tradução do Musixmatch, mas não a letra sincronizada original. O nome legado `QOBUZ_DL_MXM_TRADUCAO` continua aceito.
+- `ULTRA_CORE_MXM_ISRC=off` impede enviar ISRC ao Musixmatch. `QOBUZ_DL_MXM_ISRC` é o nome legado.
+- `ULTRA_CORE_SQLITE_WAL=0` desativa WAL nos bancos da biblioteca. `QOBUZ_DL_SQLITE_WAL` é aceito como nome legado.
+- Para a busca de capa, `VocabularioApple` fornece nomes de ambiente para modo estrito e diário de erros. O vocabulário neutro usa `ULTRA_APPLE_COVER_MATCH` e `ULTRA_APPLE_COVER_ERROS`; o consumidor pode injetar os nomes próprios.
+
+O núcleo não procura nem interpreta credenciais de conta. Aplicativos consumidores resolvem seus próprios arquivos de configuração e autenticação. Para outros serviços, veja [[Adotar em outro serviço]].
+
+## Armazenamento, iCloud e caminhos
+
+O ultra-core não oferece integração com iCloud, sincronização em nuvem nem seletor de armazenamento do dispositivo. Funções de tags, relatórios, banco e auxiliares recebem um caminho ou diretório do chamador; algumas criam arquivos nesse destino. O aplicativo consumidor e o sistema operacional determinam se o caminho aponta para armazenamento local, pasta sincronizada ou outro volume, além de permissões, disponibilidade e política de sincronização. Não atribua ao núcleo uma escolha de armazenamento feita pelo aplicativo.

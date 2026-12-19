@@ -4,6 +4,7 @@
 * [[Instalação e uso]]
 * [[Módulos]]
 * [[Adotar em outro serviço]]
+  * [[Adotar em outro serviço#armazenamento-e-icloud|Armazenamento e iCloud]]
 * [[Desenvolvimento e versões]]
 
 **Links**
