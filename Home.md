@@ -8,7 +8,7 @@ O núcleo **não baixa nada por conta própria** e não contém login nem lógic
 pip install ultra-core
 ```
 
-Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda a matriz 3.10–3.15 em Ubuntu). Versão publicada no PyPI: **0.9.1** — é ela que `pip install ultra-core` entrega hoje, **sem** o orquestrador. A branch `main` acumula fatias ainda não publicadas, sem bump: orquestrador `udl`/`ultra-dl` com home de logo `ULTRA`/`CORE` em `accent_color` e versão em cinza logo abaixo, `python3 -m ultra_core`, aviso de programa não instalado por dispositivo, `accent_color` nomeado sem bloquear, painel LINKS com links segmentados clicáveis dentro do retângulo, COMMENT destrinchado no inspect e desempenho assíncrono medido — veja [[Desenvolvimento e versões]]. Licença GPL-3.0-or-later.
+Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda a matriz 3.10–3.15 em Ubuntu). Versão publicada no PyPI: **0.9.1** — é ela que `pip install ultra-core` entrega hoje, **sem** o orquestrador. A branch `main` acumula fatias ainda não publicadas, sem bump: orquestrador `udl`/`ultra-dl` com home de logo `ULTRA`/`CORE` em `accent_color` e versão em cinza logo abaixo, `python3 -m ultra_core`, aviso de programa não instalado por dispositivo, `accent_color` nomeado sem bloquear, painel LINKS com links segmentados clicáveis dentro do retângulo, COMMENT destrinchado no inspect, `udl search` perguntando a plataforma (Qobuz/Tidal/Ambos) e desempenho medido (pool, executores dedicados, relatório com cache/coalescência e capa Apple com dedup/cache) — veja [[Desenvolvimento e versões]]. Licença GPL-3.0-or-later.
 
 > Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`): ele traz o ultra-core como dependência e, quando o núcleo instalado já o traz (`main`/editável hoje; PyPI 0.9.1 ainda não), junto vem o comando único `udl`. Veja [[Instalação e uso]] e [[Orquestrador udl]].
 
@@ -17,20 +17,21 @@ Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda
 | Módulo | O que oferece |
 |---|---|
 | `ultra_core.pool` | Pool de workers fixos com backpressure (`run_pool`): downloads paralelos sem task por item, resultado na ordem original, contrato fechado de erro fatal/cancelamento. |
-| `ultra_core.orquestrador` | Comando único `udl`/`ultra-dl` (entry point opcional): roteia URL Qobuz/Tidal, lote misto, busca/comparação, fila unificada, doctor e config próprios. `python3 -m ultra_core` abre a mesma CLI. |
+| `ultra_core.orquestrador` | Comando único `udl`/`ultra-dl` (entry point opcional): roteia URL Qobuz/Tidal, lote misto, busca (sem `--em`, pergunta Qobuz/Tidal/Ambos em painel)/comparação, fila unificada, doctor e config próprios. `python3 -m ultra_core` abre a mesma CLI. |
 | `ultra_core.ui` | Terminal, caixas, progresso, árvore de downloads e primitivas de apresentação: home com logo em accent e versão em cinza, painel LINKS com URL segmentada clicável (OSC 8, um link só, sem vazar do retângulo), COMMENT destrinchado (`partes_comentario`/`linhas_comentario`, inclusive no `Painel.kv` do inspect) e painel OPÇÃO ALTERADA. |
 | `ultra_core.configuracao` | Leitura e edição de opções comuns de `config.ini`, com migração de nomes antigos e `accent_color` nomeado ou `R;G;B`. |
 | `ultra_core.tags` | Leitura e gravação de tags e capas em FLAC, MP3 e M4A/MP4, preservando por padrão o que não foi mencionado. |
 | `ultra_core.letras` | Busca em cascata de letras sincronizadas, tradução validada e gravação em tags ou `.lrc`. |
-| `ultra_core.biblioteca` | Catálogo SQLite, deduplicação, sentinelas, nomes de arquivos e varredura do disco (scan). |
+| `ultra_core.biblioteca` | Catálogo SQLite (com `upsert_albums` em lote), deduplicação sem reinicializar o banco por faixa, sentinelas, nomes de arquivos e varredura do disco (scan sem stat por filho nem abertura dupla de FLAC). |
 | `ultra_core.qualidade` | Qualidade **real** do conteúdo entregue (nunca o teto configurado), com agregação de álbuns/playlists mistos. |
 | `ultra_core.replaygain` | Análise local EBU R128 com FFmpeg opcional; não altera o áudio. |
-| `ultra_core.apple` | Busca de capa Apple/iTunes com regras de identidade e links Apple Music. |
+| `ultra_core.apple` | Busca de capa Apple/iTunes com regras de identidade e links Apple Music; pedidos idênticos em voo deduplicam, resultado em cache limitado por sessão e JSON/imagem lidos em streaming com teto. |
 | `ultra_core.musicbrainz` | Busca opcional de IDs MusicBrainz com correspondência estrita (1 req/s). |
-| `ultra_core.auxiliares` | Tracklist, relatórios `.report.json`/`report.html`, índice `collection_index.jsonl`, escrita atômica e preflight de diretórios. |
-| `ultra_core.http_cliente` e `ultra_core.http_resiliente` | Fábricas de clientes HTTP e repetição seletiva de requisições transitórias. |
+| `ultra_core.auxiliares` | Tracklist, relatórios `.report.json` (cache validado por assinatura + coalescência de atualizações concorrentes, com fsync por chamada)/`report.html`, índice `collection_index.jsonl`, escrita atômica e preflight de diretórios. |
+| `ultra_core.http_cliente`, `ultra_core.http_resiliente` e `ultra_core.http_streaming` | Fábricas de clientes HTTP, repetição seletiva de requisições transitórias e GET com teto de tamanho abortado em streaming. |
+| `ultra_core.executores` | Executores de thread dedicados e limitados (`disco` 4, `sqlite` 2, `cpu` 2) para o trabalho síncrono do núcleo, fora do executor padrão dos programas. |
 
-Descrição, limites e APIs de cada área estão em [[Módulos]] (inclusive pool/backpressure/TaskGroup, desempenho medido e as primitivas de inspect/COMMENT/links). Algo não abriu, não clicou ou não instalou? Veja [[Solução de problemas]]. Instalação por dispositivo e opções de configuração estão em [[Instalação e uso]]. O comando único está em [[Orquestrador udl]]. Para integrar outro aplicativo, veja [[Adotar em outro serviço]].
+Descrição, limites e APIs de cada área estão em [[Módulos]] (inclusive pool/backpressure/TaskGroup, [[Módulos#desempenho|desempenho medido]] (executores, relatório, capa dedup) e as primitivas de inspect/COMMENT/links). Algo não abriu, não clicou ou não instalou? Veja [[Solução de problemas]]. Instalação por dispositivo e opções de configuração estão em [[Instalação e uso]]. O comando único está em [[Orquestrador udl]]. Para integrar outro aplicativo, veja [[Adotar em outro serviço]].
 
 ## Limites do núcleo
 

@@ -19,7 +19,8 @@ udl <url>                        baixa: reconhece Qobuz/Tidal pela URL
 udl dl <url> [url...]            lote, inclusive misto dos dois programas
 udl dl @lista.txt                lote de arquivo, um link por linha
 udl rotear <url|id|isrc>         mostra para qual programa iria, sem baixar
-udl search <termo>               busca nos dois catálogos, um depois do outro
+udl search <termo>               pergunta Qobuz, Tidal ou Ambos em painel
+udl search <termo> --em tidal    busca direto no Tidal (termo posicional)
 udl comparar <termo>             mesma busca nos dois, lado a lado
 udl qobuz <comando...>           repasse fiel ao qobuz-dl-ultra (qdl)
 udl tidal <comando...>           repasse fiel ao tidal-dl-ultra (tdl)
@@ -34,6 +35,12 @@ udl update --check               verificar versão nova dos três pacotes
 ```
 
 Flags depois das URLs são do programa do link e vão repassadas sem interpretação. Flags do orquestrador: `--em qobuz|tidal|ambos`, `--simular` (imprime o comando que rodaria, sem executar) e `--perfil NOME` antes do comando. Depois de `--`, tudo é do programa.
+
+## Busca: pergunta a plataforma
+
+`udl search <termo>` sem `--em`, em terminal interativo, abre o painel **Buscar onde?** com o termo e as opções `1: Qobuz`, `2: Tidal`, `3: Ambos` (também aceita digitar `qobuz`/`tidal`/`ambos`); escolha inválida pede de novo e Ctrl+C/EOF cancela com erro de uso indicando o `--em`. Com `--em qobuz|tidal|ambos` vai direto, sem perguntar. `udl comparar <termo>` busca nos dois direto, e `--simular`/entrada sem TTY também não perguntam (rodam nos dois, para script não travar esperando resposta).
+
+O repasse respeita o que cada programa aceita: o termo vai **posicional ao tidal**; ao qobuz **não vai**, porque o `search` dele é interativo e rejeitava o termo com “Argumentos não reconhecidos” — só as flags que ele aceita (`-l`/`--limit`, `-sd`/`--sort-date`, `-sq`/`--skip-quality`, `--filter-label`) são repassadas, o painel **Buscando no Qobuz** avisa para digitar o termo na tela do Qobuz, e flag exclusiva de um programa não vaza para o outro (`--filter-label`, por exemplo, fica fora do repasse ao tidal).
 
 ## Roteamento: só o inequívoco vai sozinho
 
@@ -95,7 +102,7 @@ Se o programa do link não estiver instalado, o `udl` avisa nomeando o programa 
 
 Depois de instalar, confira com `udl doctor`. Detalhes e extras em [[Instalação e uso]]; diagnóstico passo a passo em [[Solução de problemas]].
 
-Se o programa está instalado mas falha ao importar (dessincronia com o ultra-core, editável ou não), o `udl` avisa nomeando o erro e como atualizar os dois juntos, sem traceback cru e sem bloquear o outro programa; o `udl doctor` mostra esse estado.
+Se o programa está instalado mas falha ao importar (dessincronia com o ultra-core, editável ou não), o `udl` avisa nomeando o erro e como atualizar os dois juntos, sem traceback cru e sem bloquear o outro programa; o `udl doctor` mostra esse estado. O reparo sugerido mira o Python do venv do programa irmão (não o do shell) e a sonda `--version` não barra lançador relativo dependente da pasta atual, com cache por caminho/mtime/ambiente que não mascara dessincronia nova.
 
 ## Ainda não implementado
 

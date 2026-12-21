@@ -1,6 +1,6 @@
 # Solução de problemas
 
-Diagnóstico rápido do ultra-core e do orquestrador `udl`. Antes de tudo, confira o estado real das versões: o **0.9.1 do PyPI é anterior ao orquestrador** — `udl`/`ultra-dl`, `python3 -m ultra_core`, home com logo, painel LINKS segmentado e COMMENT destrinchado estão hoje só na branch `main`/instalação editável e chegam ao PyPI numa publicação futura (veja [[Desenvolvimento e versões]]). Se um comando abaixo “não existe”, provavelmente é isso.
+Diagnóstico rápido do ultra-core e do orquestrador `udl`. Antes de tudo, confira o estado real das versões: o **0.9.1 do PyPI é anterior ao orquestrador** — `udl`/`ultra-dl`, `python3 -m ultra_core`, home com logo, `search` perguntando a plataforma, painel LINKS segmentado, COMMENT destrinchado e o desempenho novo (executores/relatório/capa dedup) estão hoje só na branch `main`/instalação editável e chegam ao PyPI numa publicação futura (veja [[Desenvolvimento e versões]]). Se um comando abaixo “não existe”, provavelmente é isso.
 
 ## `udl: command not found` (ou `ultra-dl` não abre)
 
@@ -24,11 +24,15 @@ Depois de instalar, confira com `udl doctor`. Se o programa já existe mas fora 
 
 ## Programa instalado, mas quebrado
 
-Se o programa está instalado mas falha ao importar (dessincronia com o ultra-core, em modo editável ou não), o `udl` avisa nomeando o erro e como atualizar os dois juntos, sem traceback cru e sem bloquear o outro programa no lote misto. O `udl doctor` mostra esse estado. Atualize núcleo e programa juntos — os consumidores declaram faixa compatível (`>=0.9.1,<0.10`) e misturar `main` de um com PyPI antigo do outro é a causa típica.
+Se o programa está instalado mas falha ao importar (dessincronia com o ultra-core, em modo editável ou não), o `udl` avisa nomeando o erro e como atualizar os dois juntos, sem traceback cru e sem bloquear o outro programa no lote misto. O `udl doctor` mostra esse estado. Atualize núcleo e programa juntos — os consumidores declaram faixa compatível (`>=0.9.1,<0.10`) e misturar `main` de um com PyPI antigo do outro é a causa típica. O reparo sugerido pelo `udl` mira o Python do venv do programa irmão; se o comando sugerido apontar para outro Python, confira com `udl doctor` qual executável foi resolvido.
 
 ## Referência ambígua: ISRC ou ID pelado
 
 Nada de chute: ISRC existe nos dois catálogos e ID pelado pode ser dos dois, então o `udl` pede a escolha. Resolva com `--em qobuz|tidal`, com prefixo (`qobuz:<id>`/`tidal:<id>`) ou grave o padrão uma vez: `udl config set isrc_padrao tidal` / `udl config set id_padrao qobuz`. Para só ver para onde iria, sem baixar: `udl rotear <url|id|isrc>`. Com `--simular`, o `udl` imprime o comando que rodaria, sem executar.
+
+## Busca perguntando a plataforma (ou “Argumentos não reconhecidos” no Qobuz)
+
+`udl search <termo>` sem `--em`, em terminal interativo, pergunta **Buscar onde?** (1 Qobuz, 2 Tidal, 3 Ambos) — é o desenho atual, não travamento: responda o número/nome, ou pule a pergunta com `--em qobuz|tidal|ambos`; `udl comparar <termo>` busca nos dois direto e `--simular`/script sem TTY não pergunta. Ao escolher Qobuz, o termo **não** é repassado (o `search` dele é interativo): digite o termo na tela do Qobuz, como o painel avisa. “Argumentos não reconhecidos” ao buscar no Qobuz era o defeito antigo de repassar o termo posicional — atualize núcleo/programas juntos para a `main`/publicação com a pergunta. Detalhes em [[Orquestrador udl#busca-pergunta-a-plataforma|Busca: pergunta a plataforma]].
 
 ## Ajuda que não executa (e `--help` como valor)
 
