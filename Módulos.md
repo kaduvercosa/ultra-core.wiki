@@ -2,6 +2,27 @@
 
 Esta página descreve o que o pacote implementa e o que permanece com quem o integra. Os nomes exportados em cada `__init__.py` e as assinaturas no código são a referência para a API. Exemplos de instalação e configuração estão em [[Instalação e uso]]; decisões de integração estão em [[Adotar em outro serviço]].
 
+## `ultra_core.pool`
+
+Pool de workers fixos com backpressure, o motor dos downloads paralelos dos programas:
+
+```python
+from ultra_core.pool import run_pool
+
+resultados = await run_pool(faixas, baixar, workers=8, is_fatal=lambda exc: isinstance(exc, OSError))
+```
+
+- Entram os itens (lista ou qualquer iterável, gerador preguiçoso inclusive) + a função `worker(indice, item)`; nunca se cria task/coroutine por item. Em voo há no máximo `workers` em execução, `queue_size` na fila (padrão `workers * 2`) e 1 na mão do produtor — lote de 10 mil faixas não materializa 10 mil coroutines.
+- Resultado na ordem original; `Exception` comum de um item volta na posição dele sem cancelar o lote.
+- É **fatal** (encerra o lote, para de puxar/começar itens, cancela os em voo uma única vez, aguarda a limpeza assíncrona e propaga como ele mesmo, sem `ExceptionGroup`/`KeyError`/resultado parcial/task órfã): `KeyboardInterrupt`/`SystemExit`/outro `BaseException`, erro do iterável, `CancelledError` espontâneo ou autocancelamento do worker/produtor, e a `Exception` de item que o predicado opcional `is_fatal(excecao)` marcar (ex.: disco cheio, autenticação expirada). O primeiro fatal manda.
+- Cancelamento externo propaga como `CancelledError` depois da limpeza, mesmo chegando durante a limpeza de um fatal; cancelamentos repetidos não interrompem a limpeza dos workers. Não capture o `CancelledError` do pool como falha comum: relance-o para o `asyncio.run` traduzir o Ctrl+C em `KeyboardInterrupt` no topo.
+- Só biblioteca padrão: Python 3.11+ (a-Shell inclusive) orquestra com `asyncio.TaskGroup`; Python 3.10 cai para o caminho manual equivalente (tasks + `gather`), com o mesmo contrato nos dois. Lote de tamanho conhecido (`list`/`tuple`/`range`) vazio volta sem criar task e não cria consumidores além do número de itens.
+- Desempenho medido (`benchmarks/bench_assincrono.py` no repositório, Python 3.12, medianas da fatia de 2026-12-20): 10 mil itens triviais com 8 workers de 38,8 ms para 22,0 ms; álbum de 12 itens ×200 chamadas de 27,4 ms para 20,9 ms; faixa única ×200 de 19,7 ms para 8,7 ms; com I/O simulado (sleep de 1 ms) o tempo é o do I/O e não muda. Em download real quem manda é rede/disco (segundos por faixa): o ganho é overhead de lote, não velocidade de rede. Com vários lotes simultâneos, cada fila controla só o próprio backlog — quem chama mantém também um limite compartilhado entre chamadas se precisar de teto global.
+
+## `ultra_core.orquestrador`
+
+Comando único `udl`/`ultra-dl` (entry point opcional; `python3 -m ultra_core` abre a mesma CLI): roteia URL Qobuz/Tidal para o programa instalado, lote misto, `@lista.txt`, busca/comparação, fila unificada, doctor, config/perfis próprios e aviso de programa ausente por dispositivo. É a única parte do núcleo que conhece hosts/nomes de comando dos dois serviços, só para rotear — sem API, sem credencial, sem lógica de download, e sem carregar no `import ultra_core`. Detalhes em [[Orquestrador udl]].
+
 ## `ultra_core.ui`
 
 A interface de terminal é uma biblioteca reutilizável, não uma CLI pronta. `TerminalUI` oferece mensagens de status, caixas, cabeçalhos, painéis, resumos, formatação de bytes/tempo/velocidade e uma árvore de progresso sequencial ou paralela. O ramo paralelo é escrito como bloco atômico; o contexto por tarefa mantém o índice da faixa. A instância aceita parâmetros de saída, largura, cor, Unicode, `quiet`, `verbose`, estilo e teto da caixa. Uma fachada de módulo mantém nomes históricos por `configure()`.
@@ -10,7 +31,13 @@ A interface de terminal é uma biblioteca reutilizável, não uma CLI pronta. `T
 
 `ultra_core.ui.apresentacao` fornece `Apresentacao`, `Par`, `LinhaResumo`, `BlocoItem`, `DiffCampo` e `ItemResumo`. Seus renderizadores devolvem linhas para o chamador compor ou emitir. O desenho de operação tem teto de 72 colunas e encolhe em terminais estreitos. Painéis sem corpo não desenham caixa vazia. `resumo_download()` resume itens bem-sucedidos, mas mantém todas as falhas e itens pulados.
 
-`ultra_core.ui.paineis` gera texto para home, ajuda de comando, doctor e aviso de atualização. A largura máxima declarada é 110 colunas. Quem chama fornece nome do programa, versão, comandos, flags, dicas, verificações e código de saída; o núcleo não executa diagnósticos do consumidor.
+### Inspect, COMMENT e links segmentados
+
+`Apresentacao.painel_links` (com `LinkPainel`/`hiperlink`) desenha o painel LINKS dos programas na largura única do painel, sem alargar o retângulo para caber a URL: rótulo legível em `accent_color` e, abaixo dele, cada URL **dentro** da caixa. Com clique (cor/TTY, fora do espelho do Atalho), a URL quebra só visualmente em segmentos que cabem na largura interna e cada segmento fecha/reabre o OSC 8 (terminador ST) com a URI **inteira** e o mesmo `id` derivado da URL — um link só, bordas intactas, sem vazar do retângulo; tocar qualquer trecho, inclusive a continuação no iPhone estreito, abre o endereço completo, e concatenar os trechos devolve a URL exata. Sem clique (`NO_COLOR`/sem TTY/`--no-color`/espelho) não há retângulo nem ANSI nenhum e a URL vai pura e íntegra numa linha só, fora da caixa, pronta para copiar. Esquema não-web nunca vira clique; escape/controle vindo da plataforma é removido da URL e espaço cru vira `%20`. Matriz de testes em terminal de 40/72/80 colunas; a confirmação do clique no aparelho fica para o uso real.
+
+O COMMENT técnico não sai agarrado numa massa: o parser `partes_comentario` (linhas `Rótulo: valor`, lista multi-valor, massa juntada com ` / ` e separador legado ` | ` do MP3 antigo, sem partir o ` / `/` | ` de dentro de um valor) + `Apresentacao.linhas_comentario` mostram cada parte (`Fonte:`/`Qualidade:`/`Máx. no Tidal:`/`Trk ID:`/links/`Letra:`) na própria linha, rótulo em `accent_color` e valor na cor padrão — no painel de pares, no `Painel.kv` do inspect (OUTRAS TAGS) e no diff de tags. Link do COMMENT segue a mesma regra de segmentos do painel LINKS. São primitivas: quem monta o inspect e decide o que mostrar é o programa consumidor.
+
+`Apresentacao.painel_opcao_alterada` é o recibo do `config set` (pares `Opção`/`Antes`/`Agora`, rótulo em accent, valor vazio como `(vazio)` e valor exato com espaços internos preservados). `ultra_core.ui.paineis` gera texto para home, ajuda de comando, doctor e aviso de atualização; a largura máxima declarada é 110 colunas. Quem chama fornece nome do programa, versão, comandos, flags, dicas, verificações e código de saída; o núcleo não executa diagnósticos do consumidor. Na home (`render_home`), só comandos, logo e rótulos curtos antes de `:` levam `accent_color`; explicações, bordas e títulos ficam na cor padrão e a versão, logo abaixo do logo, sai em cinza (`versao` como `<programa> <versao>`, ou `texto_versao` com a linha pronta quando o logo tem outro nome que o do uso — é o caso do `udl`, com logo `ULTRA`/`CORE` em bloco e `Uso: udl ...`; `descricao_ajuda` evita anunciar ajuda por comando onde ela não existe; ver [[Orquestrador udl]]).
 
 `ultra_core.ui.seletor` contém ordenação, layouts de tabela/cartão/compacto, fragmentos de linha, detalhes, temas em `dict` e histórico puro de busca. Não inclui `prompt_toolkit`, key bindings nem a tela navegável. O aplicativo consumidor constrói a interface interativa.
 
@@ -40,6 +67,8 @@ A pilha normaliza traduções TTML do BiniLyrics e de fontes afins, e combina tr
 
 O motor pode embutir letra no metadata FLAC/MP3 ou gravar arquivo `.lrc` ao lado do áudio, conforme os argumentos `embed_lyrics` e `save_lrc`. Em MP3, substitui USLT alvo sem apagar o frame `UNSYNCEDLYRICS`. Ele não cria a pasta de downloads nem escolhe onde ela fica. Ver [[Instalação e uso]] para variáveis de ambiente e [[Adotar em outro serviço]] para o contrato de integração.
 
+## `ultra_core.http_resiliente`
+
 `http_resiliente` aplica retry apenas a GET/HEAD e falhas transitórias, com cooldown compartilhado para determinados status e orçamento de espera opcional. O módulo HTTP não cria nem reconfigura clientes. A busca de letras impõe um limite próprio de espera por fonte quando o consumidor define `network_budget`.
 
 ## `ultra_core.biblioteca`
@@ -52,7 +81,7 @@ O pacote reúne cinco responsabilidades. O vocabulário de serviço (`Vocabulari
 - `nomes` valida templates/placeholders, renderiza pastas e faixas, sanitiza componentes, controla nomes reservados do Windows e caracteres de controle, trunca nomes e formata release type, explícito e sufixo de qualidade. Templates padrão incluem pasta de álbum, faixa, múltiplos discos e playlist.
 - `scan` inspeciona pastas e tags e classifica candidatos por ID de serviço, UPC, nome e fuzzy. A similaridade fuzzy vai para revisão, não marca automaticamente. Mais de um candidato ou inconsistência de profundidade/contagem também impede marcação automática. Faixas em subpastas `CD N` são agrupadas como álbum; pastas `[INCOMPLETE]` e `[IN PROGRESS]` não são tratadas como concluídas. Pastas identificadas por tag, mas fora dos favoritos, podem ser adotadas no catálogo.
 
-O scan é assíncrono (`run_scan`). `rapidfuzz` é opcional para acelerar fuzzy; sem ele usa `difflib`. A variável `ULTRA_CORE_SQLITE_WAL=0` desliga WAL para os bancos de biblioteca e dedup; `QOBUZ_DL_SQLITE_WAL` é aceita como nome legado. WAL fica ligado por padrão quando não desativado.
+O scan é assíncrono (`run_scan`): sentinela e metadados de cada pasta são lidos num hop de thread só, e a classificação/aplicação segue em ordem (escrita no catálogo não é paralelizada). `rapidfuzz` é opcional para acelerar fuzzy; sem ele usa `difflib`, com a resolução do opcional cacheada (sem o pacote, o import falho a cada chamada era o custo dominante). A variável `ULTRA_CORE_SQLITE_WAL=0` desliga WAL para os bancos de biblioteca e dedup; `QOBUZ_DL_SQLITE_WAL` é aceita como nome legado. WAL fica ligado por padrão quando não desativado.
 
 ## `ultra_core.qualidade`
 
@@ -86,7 +115,7 @@ A busca é opt-in no aplicativo consumidor. `lookup_by_isrc()` encontra IDs por 
 
 `tracklist` gera `<Álbum> - Tracklist.txt` e pode anexar letras sincronizadas. A configuração comum `no_credits` é interpretada pelo consumidor para decidir se chama essa geração.
 
-`relatorio` mantém `.report.json` como fonte de estado, atualiza status de faixa e progresso e pode produzir `report.html` ao finalizar. O HTML é uma visualização; falha ao gerá-lo é registrada sem interromper o fluxo de download. `report_viewer` também pode ser executado com `python -m ultra_core.auxiliares.report_viewer` para renderizar um JSON existente. A página gerada é offline, com CSS/SVG embutidos e sem JavaScript.
+`relatorio` mantém `.report.json` (oculto, gravado compacto com os mesmos dados; relatório antigo indentado continua legível) como fonte de estado para retomada, atualizado a cada faixa sob lock por pasta (local + interprocesso) com leitura/mutação/gravação inteiros numa thread (`update_track_status`: um hop em vez de dois, mutação fora do event loop; cancelamento durante o trabalho aguarda o fim e propaga, sem liberar o lock com gravação em andamento) e pode produzir `report.html` ao finalizar — a vitrine legível é o HTML. Medido na fatia de desempenho: registrar 500 faixas caiu de 8,75 s para 4,46 s e o arquivo de 320 KiB para 197 KiB. O HTML é uma visualização; falha ao gerá-lo é registrada sem interromper o fluxo de download. `report_viewer` também pode ser executado com `python -m ultra_core.auxiliares.report_viewer` para renderizar um JSON existente. A página gerada é offline, com CSS/SVG embutidos e sem JavaScript.
 
 `collection_index.jsonl` registra itens da coleção. `eventos` pode ser injetado para evitar duplicar eventos emitidos pelo consumidor. `arquivos` fornece escrita atômica de texto, bytes e JSON, substituição atômica e remoção segura. Esses módulos recebem diretórios e dados do consumidor; não escolhem o destino nem sincronizam arquivos com nuvem. Os relatórios são gerados quando as funções correspondentes são chamadas pelo aplicativo.
 

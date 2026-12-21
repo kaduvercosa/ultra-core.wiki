@@ -1,6 +1,6 @@
 # Adotar em outro serviço
 
-O ultra-core não conhece nenhum serviço de streaming nem busca credenciais. O programa consumidor resolve autenticação, lê sua API e converte os dados para os contratos neutros do núcleo. O núcleo executa apenas as operações pedidas com as opções e caminhos recebidos. Para instalação e defaults comuns, veja [[Instalação e uso]]; para limites de cada módulo, veja [[Módulos]].
+O ultra-core não conhece nenhum serviço de streaming nem busca credenciais — a única exceção estreita é `ultra_core.orquestrador`, que conhece hosts/nomes de comando do Qobuz/Tidal só para rotear pela URL chamando o programa instalado (veja [[Orquestrador udl]]); um serviço novo não entra nesse roteamento sem código novo no orquestrador. O programa consumidor resolve autenticação, lê sua API e converte os dados para os contratos neutros do núcleo. O núcleo executa apenas as operações pedidas com as opções e caminhos recebidos. Para instalação e defaults comuns, veja [[Instalação e uso]]; para limites de cada módulo, veja [[Módulos]].
 
 ## Descreva o vocabulário do serviço
 
@@ -31,7 +31,8 @@ O caminho é entregue pelo consumidor. A mesma regra vale para o banco, arquivos
 - **Configuração:** passe caminho, seção, extras e defaults específicos do programa a `ler_config()`/`ler_valores()`. Credenciais não pertencem à tabela comum nem ao `definir()` genérico.
 - **Letras:** forneça `OpcoesLetra` ou objeto equivalente com `lyrics_providers`, `lyrics_word_sync` e `lyrics_translation_lang`. O consumidor monta a consulta da faixa e decide `embed_lyrics`, `save_lrc`, ISRC, UPC, duração e `video_id` quando disponíveis.
 - **Tags:** monte o dicionário estilo Vorbis com os dados obtidos pela API e passe bytes da capa e `VocabularioServico`. A biblioteca não busca metadados de serviço.
-- **Terminal:** passe nome, comandos, estado e métricas de serviço à `TerminalUI`/renderizadores. A base do seletor produz dados e tema; key bindings e navegação interativa ficam no consumidor.
+- **Terminal/inspect:** passe nome, comandos, estado e métricas de serviço à `TerminalUI`/renderizadores. Para inspect, use as primitivas prontas — `Apresentacao.painel_links` (URL segmentada clicável dentro do retângulo; sem clique, URL pura fora da caixa), `partes_comentario`/`Apresentacao.linhas_comentario` (COMMENT destrinchado, cada parte na própria linha, inclusive no `Painel.kv`) e `render_home` (logo em accent, versão em cinza logo abaixo) — em vez de redesenhar caixa/link à mão; ver [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links segmentados]]. A base do seletor produz dados e tema; key bindings e navegação interativa ficam no consumidor.
+- **Downloads paralelos:** use `ultra_core.pool.run_pool(items, worker, workers=..., is_fatal=...)` em vez de criar task por item: backpressure, ordem original, exceção por item sem cancelar o lote e contrato fechado de fatal/cancelamento (veja [[Módulos#ultra_corepool|Pool]]). Quem grava arquivo trata `CancelledError` sem concluir a gravação e relança.
 - **Capa e MusicBrainz:** chame explicitamente as APIs quando a opção do aplicativo permitir. Elas fazem requisições externas; o pacote não habilita recursos por conta própria.
 
 ## Armazenamento e iCloud
@@ -40,7 +41,7 @@ O ultra-core não escolhe entre iCloud e armazenamento do dispositivo, não aces
 
 ## Preflight do diretório de downloads
 
-Desde a API descrita no README como parte da versão 0.8.4, `ultra_core.auxiliares.destinos` oferece uma checagem reutilizável de gravação. O consumidor escolhe o caminho preferido e calcula o fallback apropriado para seu aplicativo e runtime antes de chamar o core. O core cria diretórios ausentes, grava e remove um arquivo temporário exclusivo no destino para testar a operação real, e só tenta o fallback se o preferido não puder ser preparado.
+`ultra_core.auxiliares.destinos` oferece uma checagem reutilizável de gravação. O consumidor escolhe o caminho preferido e calcula o fallback apropriado para seu aplicativo e runtime antes de chamar o core. O core cria diretórios ausentes, grava e remove um arquivo temporário exclusivo no destino para testar a operação real, e só tenta o fallback se o preferido não puder ser preparado.
 
 ```python
 from ultra_core.auxiliares.destinos import (
@@ -69,9 +70,9 @@ Os testes em `tests/test_auxiliares_destinos.py` verificam escrita real e limpez
 
 ## Dependências e limites de integração
 
-As dependências obrigatórias são `httpx`, `mutagen` e `tqdm`, todas empacotadas como dependências Python. Pillow (`covers`) e `rapidfuzz` (`speed`) são extras opcionais com fallback; FFmpeg só é necessário para ReplayGain e não é instalado pelo pacote. O projeto requer Python 3.10+. CI testa Ubuntu com Python 3.10–3.13; a intenção de funcionar no a-Shell/iOS/iPadOS não constitui teste nesses dispositivos.
+As dependências obrigatórias são `httpx`, `mutagen` e `tqdm`, todas Python puro. Pillow (`covers`) e `rapidfuzz` (`speed`) são extras opcionais com fallback; FFmpeg só é necessário para ReplayGain e não é instalado pelo pacote. O projeto requer Python 3.10 a 3.15; o CI testa Ubuntu em toda essa matriz. Funcionar no a-Shell/iOS/iPadOS é decisão de projeto (Python 3.13 no aparelho), não matriz de testes no dispositivo.
 
-As interfaces do pacote ainda estão na série 0.x. O checkout auditado declara `__version__` como `0.8.4`, enquanto a tag Git mais recente disponível localmente é `v0.8.3` e o CHANGELOG não tem seção de release para `0.8.4`. Esses dados não confirmam publicação no PyPI. Confira [[Desenvolvimento e versões]] e a página do PyPI antes de comunicar uma release publicada.
+As interfaces do pacote ainda estão na série 0.x: consumidores declaram faixa compatível (os programas ultra usam `>=0.9.1,<0.10`) e conferem a versão publicada no PyPI antes de atualizar. A `main` pode estar à frente do publicado; veja [[Desenvolvimento e versões]].
 
 ## Verifique comportamentos que pertencem ao consumidor
 

@@ -1,12 +1,12 @@
 # Instalação e uso
 
-Se você quer baixar música com um dos programas consumidores, instale o programa, que declara o ultra-core como dependência. Instalar `ultra-core` sozinho disponibiliza uma biblioteca Python; não instala um downloader nem uma interface de linha de comando geral.
+Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`), que declara o ultra-core como dependência — é por ela que o comando único `udl`/`ultra-dl` chega junto, sem pacote novo, quando o núcleo instalado já o traz (veja [[Orquestrador udl]]). Instalar `ultra-core` sozinho disponibiliza a biblioteca Python, mas não um downloader. Atenção ao estado real: o **0.9.1 do PyPI é anterior ao orquestrador** — o comando `udl`/`ultra-dl` (e o `python3 -m ultra_core`) só existe hoje na `main`/instalação editável e chegará ao PyPI numa publicação futura. Com o orquestrador presente e sem os programas irmãos instalados, o `udl` só avisa como baixar cada um no seu dispositivo.
 
 ```bash
 python -m pip install ultra-core
 ```
 
-O pacote requer **Python 3.10 ou superior**. As dependências obrigatórias declaradas são `httpx>=0.24`, `mutagen>=1.45` e `tqdm>=4.62`. Elas são pacotes Python, sem etapa de compilação exigida pelo projeto.
+O pacote requer **Python 3.10 a 3.15** (no iPhone/iPad, o a-Shell roda Python 3.13). As dependências obrigatórias declaradas são `httpx>=0.24`, `mutagen>=1.45` e `tqdm>=4.62`. Elas são pacotes Python, sem etapa de compilação exigida pelo projeto.
 
 ## Extras opcionais
 
@@ -18,7 +18,25 @@ python -m pip install "ultra-core[all]"     # covers + speed
 
 Sem Pillow, a imagem da capa Apple não tem prova visual; as verificações de texto e metadados permanecem. Sem `rapidfuzz`, o scan usa `difflib`. FFmpeg não é extra nem dependência Python: é necessário apenas para a análise de ReplayGain e deve estar disponível no `PATH` ou ser passado à função.
 
-O `pyproject.toml` declara Python 3.10–3.13 e classifica o pacote como independente de sistema operacional. O workflow de testes executa Linux/Ubuntu com Python 3.10, 3.11, 3.12 e 3.13. A compatibilidade com a-Shell em iOS/iPadOS é uma decisão de projeto indicada pelos comentários e dependências; não há matriz de testes nesses dispositivos. Os workflows também não executam testes em Windows ou macOS.
+O `pyproject.toml` declara Python 3.10–3.15 e classifica o pacote como independente de sistema operacional. O workflow de testes executa Linux/Ubuntu na matriz Python 3.10, 3.11, 3.12, 3.13, 3.14 e 3.15. A compatibilidade com a-Shell em iOS/iPadOS é decisão de projeto (dependências Python puro, caminhos em `Documents`, `asyncio.TaskGroup` no 3.13 do aparelho e caminho manual equivalente no 3.10); não há matriz de testes no aparelho, e os workflows também não executam testes em Windows ou macOS.
+
+## Instalação por dispositivo
+
+Os programas ultra (e o núcleo junto) instalam por pip em todos os aparelhos. O `udl doctor` detecta o dispositivo e mostra o comando certo quando um programa falta:
+
+| Dispositivo | Instalar (exemplo qobuz; troque o pacote para o tidal) |
+|---|---|
+| iOS/iPadOS (a-Shell) | `pip install -U qobuz-dl-ultra` |
+| Android (Termux) | `pkg install python`, depois `pip install -U qobuz-dl-ultra` |
+| Windows | `py -m pip install -U qobuz-dl-ultra` |
+| macOS | `python3 -m pip install -U qobuz-dl-ultra` |
+| Linux | `python3 -m pip install --user -U qobuz-dl-ultra` (ou `pipx install qobuz-dl-ultra`) |
+
+Depois de instalar, confira com `udl doctor` (ou `python3 -m ultra_core doctor`, quando o entry point ainda não está no PATH). Se o programa já estiver instalado fora do PATH, aponte com `udl config set executavel_qobuz <caminho>` (ou `executavel_tidal`). No a-Shell, a config do orquestrador mora em `Documents/.ultra-dl/config.ini`; fora dele, em `~/.config/ultra-dl/config.ini`. Quem escolhe pasta de downloads e config de cada serviço é o programa irmão — o núcleo recebe os caminhos de quem o chama (veja [[Adotar em outro serviço]]).
+
+### Só o núcleo, por dispositivo
+
+Para usar a biblioteca (ou, na `main`/editável, o `udl`) sem um downloader, o comando é o mesmo pip do aparelho, trocando o pacote para `ultra-core`: a-Shell `pip install -U ultra-core`; Termux `pip install -U ultra-core` (após `pkg install python`); Windows `py -m pip install -U ultra-core`; macOS/Linux `python3 -m pip install -U ultra-core` (Linux também aceita `--user` ou `pipx`). Isso **não** instala qobuz/tidal: sem eles, o `udl` avisa o comando de instalação de cada um para o dispositivo detectado, sem bloquear o outro programa.
 
 ## Uso das APIs
 
@@ -98,7 +116,7 @@ ReplayGain não altera o arquivo nem grava tags. Quem chama decide o uso da medi
 
 | Área | Chaves e defaults declarados |
 |---|---|
-| Interface | `accent_color` usa o accent padrão; `interactive_layout=auto`; `interactive_sort_date=false`; `progress_bar=true`; `progress_json=false`. |
+| Interface | `accent_color` aceita nome (`red`, `azul-aço`, `menta`…) ou `R;G;B`; nome normaliza para o RGB canônico e valor inválido degrada para o padrão com aviso, sem bloquear o programa; `interactive_layout=auto`; `interactive_sort_date=false`; `progress_bar=true`; `progress_json=false`. |
 | Download/rede | `allow_quality_fallback=true`; `default_limit=500`; `max_workers=3` (limites 1–16); `delay=0`; `retries=5` (limites 1–10); `requests_per_minute=240`. |
 | Nomes | `folder_format`, `track_format`, `multiple_disc_track_format` e `playlist_folder` usam os templates publicados no módulo `biblioteca.nomes`. |
 | Capas | `embed_art=true`; `save_cover_file=true`; `embedded_art_size=org`; `saved_art_size=org`; `og_cover=true`. |
