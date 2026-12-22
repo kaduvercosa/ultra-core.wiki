@@ -70,7 +70,7 @@ Os testes em `tests/test_auxiliares_destinos.py` verificam escrita real e limpez
 
 ## Dependências e limites de integração
 
-As dependências obrigatórias são `httpx`, `mutagen` e `tqdm`, todas Python puro. Pillow (`covers`) e `rapidfuzz` (`speed`) são extras opcionais com fallback; FFmpeg só é necessário para ReplayGain e não é instalado pelo pacote. O projeto requer Python 3.10 a 3.15; o CI testa Ubuntu em toda essa matriz. Funcionar no a-Shell/iOS/iPadOS é decisão de projeto (Python 3.13 no aparelho), não matriz de testes no dispositivo.
+As dependências obrigatórias são `httpx[http2,socks]`, `aiolimiter`, `filelock`, `wcwidth`, `mutagen` e `tqdm`, todas Python puro (na 0.9.3 preparada, ainda não publicada; a 0.9.2 declara só `httpx`, `mutagen` e `tqdm`). Pillow (`covers`) e `rapidfuzz` (`speed`) são extras opcionais com fallback; FFmpeg só é necessário para ReplayGain e não é instalado pelo pacote. O projeto requer Python 3.10 a 3.15; o CI testa Ubuntu em toda essa matriz, Windows em 3.10/3.13 em push/PR e macOS arm64 em 3.10/3.13 só no semanal/manual. Funcionar no a-Shell/iOS/iPadOS e no Termux é decisão de projeto (Python 3.13 no aparelho), não matriz de testes no dispositivo.
 
 As interfaces do pacote ainda estão na série 0.x: consumidores declaram faixa compatível (os programas ultra usam `>=0.9.1,<0.10`) e conferem a versão publicada no PyPI antes de atualizar. A `main` pode estar à frente do publicado; veja [[Desenvolvimento e versões]].
 

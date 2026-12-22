@@ -2,6 +2,7 @@
 
 * [[Home]]
 * [[Instalação e uso]]
+* [[Cross-platform]]
 * [[Orquestrador udl]]
   * [[Orquestrador udl#home-inicial|Home com logo e versão cinza]]
   * [[Orquestrador udl#busca-pergunta-a-plataforma|Busca pergunta a plataforma]]
