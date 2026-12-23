@@ -4,7 +4,7 @@ O `udl` (também `ultra-dl`) é o comando único dos programas ultra: ele reconh
 
 O comando mora no ultra-core como entry point opcional: os dois programas já dependem do núcleo, então o `udl` chega junto com ele, sem pacote novo. Importar a biblioteca (`import ultra_core`) não carrega a CLI. Sem o entry point no PATH (por exemplo, no a-Shell antes de reinstalar o pacote editável), `python3 -m ultra_core` abre a mesma CLI, com os mesmos comandos, flags e códigos de saída.
 
-> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21). A **0.9.3 está preparada para release** (2026-12-22), ainda não publicada, com cross-platform (pastas nativas, `doctor --json` expandido, `completion powershell`, `hooks exemplos`, `config backup` sem segredos, `fila rodar --tentativas N --espera S`) e correções da caça a bugs — veja [[Cross-platform]] e [[Desenvolvimento e versões]].
+> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21); a versão publicada atual é a **0.9.4** (2026-12-22, release `v0.9.4`). A 0.9.3 (2026-12-22) trouxe o cross-platform (pastas nativas, `doctor --json` expandido, `completion powershell`, `hooks exemplos`, `config backup` sem segredos, `fila rodar --tentativas N --espera S`) e as correções da caça a bugs; a 0.9.4 corrigiu a raiz do caminho multibyte e do contrato de backup sem segredos (`config.ini.backup.ini`, sufixo ` (2)` sem sobrescrever) — veja [[Cross-platform]] e [[Desenvolvimento e versões]].
 
 ## Home inicial
 
@@ -66,7 +66,7 @@ udl fila limpar
 
 ## Configuração e perfis
 
-`Documents/.ultra-dl/config.ini` no iOS/a-Shell; fora dele, `~/.config/ultra-dl/config.ini` na 0.9.2 e pasta nativa de cada sistema na 0.9.3 preparada, ainda não publicada ([[Cross-platform]]). Só preferências de roteamento, nunca credencial.
+`Documents/.ultra-dl/config.ini` no iOS/a-Shell; fora dele, pasta nativa de cada sistema desde a 0.9.3 publicada (antes, `~/.config/ultra-dl/config.ini`, migrado automaticamente sem apagar a origem) ([[Cross-platform]]). Só preferências de roteamento, nunca credencial.
 
 ```text
 udl config show

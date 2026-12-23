@@ -1,12 +1,12 @@
 # Instalação e uso
 
-Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`), que declara o ultra-core como dependência — é por ela que o comando único `udl`/`ultra-dl` chega junto, sem pacote novo, quando o núcleo instalado já o traz (veja [[Orquestrador udl]]). Instalar `ultra-core` sozinho disponibiliza a biblioteca Python, mas não um downloader. Atenção ao estado real: a **0.9.2 do PyPI (2026-12-21) já traz o orquestrador** — `udl`/`ultra-dl` e `python3 -m ultra_core` vêm com `pip install ultra-core`. Versões anteriores (0.9.1 e abaixo) não o trazem. A `main` está à frente, sem publicar, com o cross-platform do núcleo ([[Cross-platform]]). Com o orquestrador presente e sem os programas irmãos instalados, o `udl` só avisa como baixar cada um no seu dispositivo.
+Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`), que declara o ultra-core como dependência — é por ela que o comando único `udl`/`ultra-dl` chega junto, sem pacote novo, quando o núcleo instalado já o traz (veja [[Orquestrador udl]]). Instalar `ultra-core` sozinho disponibiliza a biblioteca Python, mas não um downloader. Atenção ao estado real: a **0.9.4 do PyPI (2026-12-22) traz o orquestrador e o cross-platform do núcleo** ([[Cross-platform]]) — `udl`/`ultra-dl` e `python3 -m ultra_core` vêm com `pip install ultra-core` (o orquestrador desde a 0.9.2; versões 0.9.1 e abaixo não o trazem). Com o orquestrador presente e sem os programas irmãos instalados, o `udl` só avisa como baixar cada um no seu dispositivo.
 
 ```bash
 python -m pip install ultra-core
 ```
 
-O pacote requer **Python 3.10 a 3.15** (no iPhone/iPad, o a-Shell roda Python 3.13). As dependências obrigatórias declaradas são `httpx[http2,socks]>=0.24`, `aiolimiter>=1.1`, `filelock>=3.13`, `wcwidth>=0.2.5`, `mutagen>=1.45` e `tqdm>=4.62` (na `main`, ainda não publicadas; a 0.9.2 do PyPI declara só `httpx`, `mutagen` e `tqdm`). Elas são pacotes Python, sem etapa de compilação exigida pelo projeto.
+O pacote requer **Python 3.10 a 3.15** (no iPhone/iPad, o a-Shell roda Python 3.13). As dependências obrigatórias declaradas são `httpx[http2,socks]>=0.24`, `aiolimiter>=1.1`, `filelock>=3.13`, `wcwidth>=0.2.5`, `mutagen>=1.45` e `tqdm>=4.62` (declaradas desde a 0.9.3 publicada; a 0.9.2 declarava só `httpx`, `mutagen` e `tqdm`). Elas são pacotes Python, sem etapa de compilação exigida pelo projeto.
 
 ## Extras opcionais
 
@@ -32,11 +32,11 @@ Os programas ultra (e o núcleo junto) instalam por pip em todos os aparelhos. O
 | macOS | `python3 -m pip install -U qobuz-dl-ultra` |
 | Linux | `python3 -m pip install --user -U qobuz-dl-ultra` (ou `pipx install qobuz-dl-ultra`) |
 
-Depois de instalar, confira com `udl doctor` (ou `python3 -m ultra_core doctor`, quando o entry point ainda não está no PATH). Se o programa já estiver instalado fora do PATH, aponte com `udl config set executavel_qobuz <caminho>` (ou `executavel_tidal`). No a-Shell, a config do orquestrador mora em `Documents/.ultra-dl/config.ini`; fora dele, na 0.9.2, em `~/.config/ultra-dl/config.ini`. Na `main` (ainda não publicada) ela passa à pasta nativa de cada sistema (`%APPDATA%` no Windows, Application Support no macOS, XDG no Linux, HOME do app no Termux), com migração do legado sem apagar a origem — veja [[Cross-platform]]. Quem escolhe pasta de downloads e config de cada serviço é o programa irmão — o núcleo recebe os caminhos de quem o chama (veja [[Adotar em outro serviço]]).
+Depois de instalar, confira com `udl doctor` (ou `python3 -m ultra_core doctor`, quando o entry point ainda não está no PATH). Se o programa já estiver instalado fora do PATH, aponte com `udl config set executavel_qobuz <caminho>` (ou `executavel_tidal`). No a-Shell, a config do orquestrador mora em `Documents/.ultra-dl/config.ini`; fora dele, desde a 0.9.3 publicada, ela mora na pasta nativa de cada sistema (`%APPDATA%` no Windows, Application Support no macOS, XDG no Linux, HOME do app no Termux), com migração do legado sem apagar a origem — veja [[Cross-platform]]. Quem escolhe pasta de downloads e config de cada serviço é o programa irmão — o núcleo recebe os caminhos de quem o chama (veja [[Adotar em outro serviço]]).
 
 ### Só o núcleo, por dispositivo
 
-Para usar a biblioteca (ou, na `main`/editável, o `udl`) sem um downloader, o comando é o mesmo pip do aparelho, trocando o pacote para `ultra-core`: a-Shell `pip install -U ultra-core`; Termux `pip install -U ultra-core` (após `pkg install python`); Windows `py -m pip install -U ultra-core`; macOS/Linux `python3 -m pip install -U ultra-core` (Linux também aceita `--user` ou `pipx`). Isso **não** instala qobuz/tidal: sem eles, o `udl` avisa o comando de instalação de cada um para o dispositivo detectado, sem bloquear o outro programa.
+Para usar a biblioteca (e o `udl`) sem um downloader, o comando é o mesmo pip do aparelho, trocando o pacote para `ultra-core`: a-Shell `pip install -U ultra-core`; Termux `pip install -U ultra-core` (após `pkg install python`); Windows `py -m pip install -U ultra-core`; macOS/Linux `python3 -m pip install -U ultra-core` (Linux também aceita `--user` ou `pipx`). Isso **não** instala qobuz/tidal: sem eles, o `udl` avisa o comando de instalação de cada um para o dispositivo detectado, sem bloquear o outro programa.
 
 ## Uso das APIs
 
@@ -122,7 +122,7 @@ ReplayGain não altera o arquivo nem grava tags. Quem chama decide o uso da medi
 | Capas | `embed_art=true`; `save_cover_file=true`; `embedded_art_size=org`; `saved_art_size=org`; `og_cover=true`. |
 | Arquivos auxiliares | `no_credits=false`; relatórios JSON/HTML e índice da coleção não têm chave comum para desligá-los. |
 | MusicBrainz | `musicbrainz=false`; o consumidor ainda precisa chamar a busca para usar a função. |
-| Letras | `lyrics=true`; `save_lrc=true`; `lyrics_providers` vazio (todas as fontes); `lyrics_word_sync=false`; `lyrics_translation_lang=pt`; `lyrics_auto_translation=false` (0.9.3 preparada: tradução automática opt-in via Google Tradutor web não oficial, desligada por padrão). |
+| Letras | `lyrics=true`; `save_lrc=true`; `lyrics_providers` vazio (todas as fontes); `lyrics_word_sync=false`; `lyrics_translation_lang=pt`; `lyrics_auto_translation=false` (desde a 0.9.3: tradução automática opt-in via Google Tradutor web não oficial, desligada por padrão). |
 | Estado | `no_database=false`; `write_sentinel=true`; `disable_keyring=false`. |
 
 A migração reconhece chaves históricas como `default_quality` → `quality`, `no_fallback` → `allow_quality_fallback`, `fetch_lyrics`/`embed_lyrics` → `lyrics`, `no_lrc_files` → `save_lrc`, `cover_size` → tamanhos de capa embutida e salva e `default_folder` → `directory`. Se a chave nova estiver presente, ela prevalece. Leia `CHAVES_COMUNS` no código para tipos, limites e descrições exatas.

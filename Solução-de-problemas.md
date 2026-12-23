@@ -1,11 +1,11 @@
 # Solução de problemas
 
-Diagnóstico rápido do ultra-core e do orquestrador `udl`. Antes de tudo, confira o estado real das versões: a **0.9.2 do PyPI (2026-12-21) já traz o orquestrador** — `udl`/`ultra-dl`, `python3 -m ultra_core`, home com logo, `search` perguntando a plataforma, painel LINKS segmentado, COMMENT destrinchado e o desempenho novo (executores/relatório/capa dedup). Versões 0.9.1 e abaixo não trazem o orquestrador. A `main` está à frente, sem publicar, com cross-platform e caça a bugs (veja [[Desenvolvimento e versões]] e [[Cross-platform]]). Se um comando abaixo “não existe”, provavelmente é versão antiga ou outro Python.
+Diagnóstico rápido do ultra-core e do orquestrador `udl`. Antes de tudo, confira o estado real das versões: a **0.9.4 do PyPI (2026-12-22) é a versão publicada atual** — `udl`/`ultra-dl`, `python3 -m ultra_core`, home com logo, `search` perguntando a plataforma, painel LINKS segmentado, COMMENT destrinchado, o desempenho novo (executores/relatório/capa dedup), cross-platform, utilidades puras, tradução automática opt-in e a correção da raiz do caminho multibyte/backup sem segredos (veja [[Desenvolvimento e versões]] e [[Cross-platform]]). Versões 0.9.1 e abaixo não trazem o orquestrador. Se um comando abaixo “não existe”, provavelmente é versão antiga ou outro Python.
 
 ## `udl: command not found` (ou `ultra-dl` não abre)
 
 1. Tente a mesma CLI sem entry point: `python3 -m ultra_core` (sem argumentos abre a home; `python3 -m ultra_core doctor` diagnostica). Mesmos comandos, flags e códigos de saída do `udl`.
-2. Se nem isso abre, o núcleo instalado é 0.9.1 ou anterior (sem orquestrador) ou o pacote não está instalado neste Python; atualize para a 0.9.2 ou mais nova. Confira o Python do aparelho (suporte: **3.10 a 3.15**; a-Shell roda 3.13) e instale pelo pip do dispositivo — tabela em [[Instalação e uso]].
+2. Se nem isso abre, o núcleo instalado é 0.9.1 ou anterior (sem orquestrador) ou o pacote não está instalado neste Python; atualize para a 0.9.4 (ou, no mínimo, a 0.9.2, que trouxe o orquestrador). Confira o Python do aparelho (suporte: **3.10 a 3.15**; a-Shell roda 3.13) e instale pelo pip do dispositivo — tabela em [[Instalação e uso]].
 3. Instalou e continua sem achar? O script pode estar fora do PATH; o `python3 -m ultra_core` contorna isso enquanto o PATH não é ajustado.
 
 ## Programa não instalado (qobuz/tidal)
@@ -40,7 +40,7 @@ Nos comandos próprios do orquestrador (`rotear`, `doctor`, `config`, `fila`, `c
 
 ## Link cortado, fora da caixa ou não clicável no inspect
 
-Desenho atual (na `main`): com clique (cor/TTY, fora do espelho do Atalho), a URL fica **dentro** do retângulo do painel LINKS, quebrada só visualmente em segmentos; cada segmento é o mesmo link OSC 8 com a URI inteira — tocar qualquer trecho, inclusive a continuação no iPhone estreito, abre o endereço completo, sem vazar da borda. O COMMENT aparece destrinchado, cada parte na própria linha, e link do COMMENT segue a mesma regra.
+Desenho atual (publicado): com clique (cor/TTY, fora do espelho do Atalho), a URL fica **dentro** do retângulo do painel LINKS, quebrada só visualmente em segmentos; cada segmento é o mesmo link OSC 8 com a URI inteira — tocar qualquer trecho, inclusive a continuação no iPhone estreito, abre o endereço completo, sem vazar da borda. O COMMENT aparece destrinchado, cada parte na própria linha, e link do COMMENT segue a mesma regra.
 
 - **Sem clique** (`NO_COLOR`, sem TTY, `--no-color` ou espelho do Atalho): não há retângulo nem ANSI e a URL sai pura e íntegra numa linha só, fora da caixa, pronta para copiar. Isso é o comportamento esperado, não defeito.
 - **Esquema não-web** nunca vira clique.
@@ -52,7 +52,7 @@ Desenho atual (na `main`): com clique (cor/TTY, fora do espelho do Atalho), a UR
 
 ## Config e perfis do orquestrador
 
-`Documents/.ultra-dl/config.ini` no iOS/a-Shell; fora dele, `~/.config/ultra-dl/config.ini` na 0.9.2 e pasta nativa de cada sistema na 0.9.3 preparada, ainda não publicada ([[Cross-platform]]). Só preferências de roteamento, nunca credencial. Chaves: `accent_color`, `programa_padrao`, `isrc_padrao`, `id_padrao`, `executavel_qobuz`, `executavel_tidal`, `flags_qobuz`, `flags_tidal`. Veja com `udl config show`, grave com `udl config set <chave> <valor>`, separe por perfil com `udl config set --perfil casa <chave> <valor>` e use com `udl --perfil casa <comando>` (a home mostra o perfil ativo). Login, pasta de downloads e config de cada serviço são do programa irmão, não do orquestrador.
+`Documents/.ultra-dl/config.ini` no iOS/a-Shell; fora dele, pasta nativa de cada sistema desde a 0.9.3 publicada (antes, `~/.config/ultra-dl/config.ini`, migrado automaticamente) ([[Cross-platform]]). Só preferências de roteamento, nunca credencial. Chaves: `accent_color`, `programa_padrao`, `isrc_padrao`, `id_padrao`, `executavel_qobuz`, `executavel_tidal`, `flags_qobuz`, `flags_tidal`. Veja com `udl config show`, grave com `udl config set <chave> <valor>`, separe por perfil com `udl config set --perfil casa <chave> <valor>` e use com `udl --perfil casa <comando>` (a home mostra o perfil ativo). Login, pasta de downloads e config de cada serviço são do programa irmão, não do orquestrador.
 
 ## Extras e ferramentas opcionais ausentes
 
@@ -70,4 +70,4 @@ Instale os extras com `python -m pip install "ultra-core[covers]"`, `"ultra-core
 
 ## Ainda travado?
 
-Rode `udl doctor` e anote: dispositivo, Python, como o núcleo foi instalado (PyPI 0.9.2 ou 0.9.3 preparada/editável), comando exato e a mensagem inteira. Sem credencial no relato — o núcleo não lê credenciais e nenhum diagnóstico precisa delas. Referências: [[Orquestrador udl]], [[Instalação e uso]], [[Módulos]] e [[Desenvolvimento e versões]].
+Rode `udl doctor` e anote: dispositivo, Python, como o núcleo foi instalado (PyPI 0.9.4 ou editável, e a versão exata), comando exato e a mensagem inteira. Sem credencial no relato — o núcleo não lê credenciais e nenhum diagnóstico precisa delas. Referências: [[Orquestrador udl]], [[Instalação e uso]], [[Módulos]] e [[Desenvolvimento e versões]].
