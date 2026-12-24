@@ -57,3 +57,14 @@ quando o pacote falta.
 
 Detalhe completo: `docs/CROSS-PLATFORM.md` no repositório. Veja
 também [[Instalação e uso]] e [[Desenvolvimento e versões]].
+
+## Fila única e Python futuro (main, ainda não lançado)
+
+Na `main` (ainda não no PyPI), a fila do `udl` vira a fila única
+compartilhada com Qobuz e Tidal — ver [[Fila-compartilhada]]. A
+delegação ao programa dono pede UTF-8 ao filho
+(`PYTHONIOENCODING=utf-8`) em vez de depender do locale cp1252 do
+Windows, e o CI não força UTF-8 (mascararia o comportamento real).
+O canário de Python futuro (3.15t sem GIL + 3.16-dev,
+`python-futuro.yml`) é semanal/manual; suporte declarado continua
+3.10–3.15.

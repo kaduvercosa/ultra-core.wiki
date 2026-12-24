@@ -10,6 +10,17 @@ pip install ultra-core
 
 Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda a matriz 3.10–3.15 em Ubuntu, 3.10/3.13 em Windows em push/PR e macOS arm64 só no semanal/manual). Versão publicada no PyPI: **0.9.4** (2026-12-22, release `v0.9.4`) — é ela que `pip install ultra-core` entrega hoje, já **com** o orquestrador `udl`/`ultra-dl`, home de logo `ULTRA`/`CORE` em `accent_color` e versão em cinza logo abaixo, `python3 -m ultra_core`, `udl search` perguntando a plataforma (Qobuz/Tidal/Ambos), painel LINKS segmentado, COMMENT destrinchado, desempenho medido (pool, executores dedicados, relatório com cache/coalescência e capa Apple com dedup/cache), cross-platform do núcleo (Windows/macOS/Linux/iOS/Termux, [[Cross-platform]]), caça a bugs do orquestrador/plataforma, utilidades puras (`httpx[http2,socks]`, `aiolimiter`/`filelock`/`wcwidth` em `ultra_core.utilidades`) e tradução automática opt-in das letras (`lyrics_auto_translation`, desligada por padrão), tudo da 0.9.3 publicada em 2026-12-22. A **0.9.4** corrige a raiz do `ajustar_caminho_total` multibyte (componente com ponto em base longa não entra mais em laço infinito; extensão curta de verdade continua preservada) e o contrato de backup sem segredos (`config.ini.backup.ini` ao lado do config, sufixo ` (2)` sem sobrescrever, `proxy`/`webhook_url`/`ntfy` e continuação multilinha redigidos) — veja [[Desenvolvimento e versões]]. Licença GPL-3.0-or-later.
 
+> **Na `main`, ainda não lançado** (conferido em 2026-12-24, head
+> `e169583`; quem instala do PyPI continua na 0.9.4): **fila única
+> compartilhada** `udl`/Qobuz/Tidal com `udl adicionar`, `retry`
+> baixando só o que faltou/falhou, Atalho em telas de até 32
+> caracteres e nome do conteúdo por qualquer porta
+> ([[Fila-compartilhada]]); **COMMENT com categorias e endereço
+> fixo** (`ultra_core.comentario`, 01–08); desempenho dos outros
+> modos (um parse, inventário único); auditoria de Python futuro
+> (3.15t/3.16-dev) e encoding UTF-8 de subprocesso. Nada disto está
+> no PyPI até a próxima versão publicada do núcleo e dos programas.
+>
 > Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`): ele traz o ultra-core como dependência e junto vem o comando único `udl` (desde a 0.9.2 do PyPI). Veja [[Instalação e uso]] e [[Orquestrador udl]].
 
 ## Mapa dos módulos
@@ -44,6 +55,7 @@ As dependências obrigatórias são Python puro (`httpx[http2,socks]`, `aiolimit
 
 - [[Instalação e uso]]
 - [[Orquestrador udl]]
+- [[Fila-compartilhada]]
 - [[Cross-platform]]
 - [[Módulos]]
 - [[Adotar em outro serviço]]

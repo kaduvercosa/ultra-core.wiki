@@ -7,6 +7,7 @@
   * [[Orquestrador udl#home-inicial|Home com logo e versão cinza]]
   * [[Orquestrador udl#busca-pergunta-a-plataforma|Busca pergunta a plataforma]]
   * [[Orquestrador udl#programa-não-instalado-ou-quebrado|Programa não instalado]]
+* [[Fila-compartilhada]]
 * [[Módulos]]
   * [[Módulos#ultra_corepool|Pool de downloads paralelos]]
   * [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links]]

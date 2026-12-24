@@ -1,0 +1,123 @@
+# Fila única compartilhada (udl, Qobuz e Tidal)
+
+> **Estado: `main`, ainda não lançado** (conferido em 2026-12-24).
+> Quem instala do PyPI recebe o **ultra-core 0.9.4**, sem a fila
+> única; ela só chega na próxima versão publicada do núcleo e dos
+> programas. Fonte no repositório: `docs/wiki/Fila compartilhada.md`
+> (a página da wiki usa hífen, `Fila-compartilhada`, como as demais).
+
+Uma fila só para os três programas. Não existe fila "do Qobuz" nem
+"do Tidal": existe a fila, e cada item sabe qual programa é dono do
+link e com qual perfil foi adicionado.
+
+## Comandos — três portas, mesma fila
+
+```bash
+# Adicionar (Atalho rápido ou terminal) — qualquer porta aceita os dois links
+python3 -m ultra_core.fila adicionar "LINK"
+python3 -m qobuz_dl.fila  adicionar "LINK"   # link do Tidal entra igual
+python3 -m tidal_dl.fila  adicionar "LINK"   # link do Qobuz entra igual
+udl fila adicionar "LINK"                    # idem qobuz-dl / tidal-dl fila
+udl adicionar "LINK"                         # atalho solto (add/queue idem)
+python3 -m ultra_core adicionar "LINK"       # mesma porta, sem entry point
+
+# Listar / nome / repetir / limpar / remover — mesmo resultado nas três portas
+udl fila listar
+udl fila nome "LINK"
+udl fila repetir       # devolve os que falharam (não baixa)
+udl fila limpar [tudo|pendentes|falhos]
+udl fila remover 2
+
+# Nome: sem cache/slug, pergunta ao dono (4 s/consulta, 8 s/comando),
+# grava Artista — Título em nomes.json; sem dono/rede, tipo+id +
+# "Sem o nome: <motivo curto>" em texto puro (ULTRA_DL_FILA_REDE=0 desliga)
+
+# Retry — baixa de novo só o que faltou/falhou (parcial inclusive)
+udl retry              # terminal
+udl retry --atalho     # Long Command do Atalho (texto puro no resultado)
+udl retry 2            # só o 2º falho da lista
+udl retry --simular    # lista o que tentaria, sem baixar
+
+# Baixar (Long Command ou terminal) — qualquer consumidor esvazia tudo
+udl dl --atalho @fila
+qobuz-dl dl --atalho @fila   # baixa os Qobuz e delega os Tidal
+tidal-dl dl --atalho @fila   # baixa os Tidal e delega os Qobuz
+udl fila baixar              # = qobuz-dl fila baixar = tidal-dl fila baixar
+udl dl "LINK" @fila          # link direto primeiro, depois a fila
+```
+
+## Como o consumidor trata link do outro programa
+
+- A rodada segue a **ordem global** de chegada, Qobuz e Tidal
+  intercalados, um link por vez, com anel por link e `Fila i/N` no
+  título do banner só quando a rodada tem mais de 1 link
+  (`Fila 1/1 ·` não informa e sai -- desenho de 32 caracteres).
+- Link do próprio programa: baixa nativamente. Link do outro: o
+  consumidor chama o programa dono em sessão externa do Atalho
+  (banner com prefixo `Fila i/N ·` quando há mais de 1 link,
+  resumo do link suprimido, JSON devolvido para agregar no resumo
+  final único, com o programa em cada item).
+- O resultado devolvido ao Atalho é **só texto puro**; o JSON do
+  programa dono é canal interno capturado e é lido mesmo com
+  código de saída 1. Álbum parcial (ex.: 12/13 faixas prontas)
+  aparece como parcial, com nome, faixa que faltou e motivo curto
+  -- nunca só o ID nem `saiu com código 1`. O item parcial fica
+  como falho: `udl retry` baixa só o que faltou.
+- O banner do iOS mostra telas de até 32 caracteres, girando a
+  cada 2,5 s com o progresso como tela principal: nome
+  artista--título com corte no meio, etapa curta conhecida,
+  faixa atual com % no download sequencial e, no paralelo,
+  total pronto, quantas estão em cada fase e a última pronta.
+- Um consumidor só por vez (marca `ativo` compartilhada, válida por
+  30 s): se outro já está rodando, o comando avisa e sai. Link
+  adicionado durante a rodada, por qualquer porta, entra na mesma
+  rodada.
+- Programa dono não instalado: o item vai para `.falhou` com a
+  instrução de instalação, os demais seguem; `udl retry` depois de
+  instalar resolve. Ctrl+C devolve o link atual à fila.
+
+## Retry: baixar o que faltou/deu erro
+
+Item parcial (ex.: 12/13 faixas prontas) ou falho fica em `.falhou`.
+`udl retry` baixa de novo **só o que faltou/falhou**, num passo só:
+só os falhos, na ordem original, um por vez, delegando ao programa
+dono com o perfil gravado no item; pendentes não são tocados e as
+faixas prontas são puladas sem rebaixar (arquivo apagado depois
+volta a baixar). Completou, o item sai da fila; faltou de novo,
+continua falho atualizado com o que falta e o motivo real, e o
+resumo diz para rodar `udl retry` de novo depois. Sem falha
+nenhuma, o resultado é `Nenhuma falha para repetir.`. O banner usa
+telas de no máximo 32 caracteres (`Retry 1/3 · nome`,
+`Retry · falta 1 faixa`) e o resumo final é só texto, com nome e
+motivo -- nunca só o ID. `repetir` continua existindo para só
+devolver os falhos para pendentes (inspecionar/editar antes), mas
+não baixa nada.
+- Perfil não cria fila separada: quem adiciona com `--perfil NOME`
+  grava o perfil no item, e a delegação usa esse perfil no programa
+  dono. Sem perfil, vale o padrão de cada programa.
+
+## Armazenamento e migração
+
+A fila mora em `<config ultra-dl>/fila`, um arquivo por item
+(`.link`/`.andamento`/`.falhou`, JSON com link, programa, perfil,
+flags, tentativas, erro, criado_em e nome aprendido), com a marca
+`ativo` e o cache
+`nomes.json` compartilhados. `ULTRA_DL_FILA_DIR` muda o lugar para
+os três de uma vez; as variáveis antigas `QOBUZ_DL_FILA_DIR`/
+`TIDAL_DL_FILA_DIR` apontam para o mesmo lugar.
+
+Na primeira execução da versão nova, as três filas existentes
+(`fila.json` do udl e as pastas `fila/` do Qobuz e do Tidal, perfis
+inclusive) são fundidas na fila única, na ordem original de
+chegada, preservando pendentes, falhos, flags, tentativas e
+perfis. Link repetido entra uma vez só, na posição mais antiga;
+`.andamento` órfão volta a pendente; as pastas antigas ficam como
+backup com marca de migradas. A migração só roda sem consumidor
+ativo, é idempotente e importa itens novos gravados na fila velha
+por uma versão antiga.
+
+Um Atalho único serve aos dois serviços por qualquer porta: o
+rápido adiciona com `python3 -m ultra_core adicionar "LINK"`
+(ou `python3 -m ultra_core.fila adicionar "LINK"`) e
+o Long Command baixa com `udl dl --atalho @fila` (ou o `dl --atalho
+@fila` de qualquer um dos programas).

@@ -30,6 +30,16 @@ O metadado do pacote marca o sistema operacional como independente. Windows é t
 
 Versão publicada no PyPI: **0.9.4** (2026-12-22, release `v0.9.4`). A 0.9.2 (2026-12-21) reuniu orquestrador `udl`/`ultra-dl` com home de logo/versão cinza e `search` perguntando a plataforma, accent nomeado, painel LINKS segmentado + COMMENT destrinchado + OPÇÃO ALTERADA, desempenho medido (pool, executores dedicados, relatório cache/coalescência, capa dedup/cache/streaming, SQLite/scan/texto), portões bloqueantes e matriz CI Python 3.10–3.15. A **0.9.3 foi publicada** em 2026-12-22 — o acumulado desde a 0.9.2 está fechado na seção `0.9.3` do `CHANGELOG.md`: cross-platform do núcleo (novo `ultra_core.plataforma`, pastas nativas com migração do legado, `ultra_core.cache` com TTL, `udl` com `doctor --json` expandido/`completion powershell`/`hooks exemplos`/`config backup`/`fila rodar --tentativas`, CI Windows/macOS ativo; veja [[Cross-platform]]) caça a bugs do orquestrador/plataforma (dica de reparo editável com o interpretador do dispositivo, arquivo sem extensão não sombreia o `.exe` do `PATHEXT` no Windows, `find_spec` com guarda, filho morto por sinal entrega `128 + sinal`) utilidades puras (`httpx[http2,socks]` declarado; `ultra_core.utilidades` com `aiolimiter` no MusicBrainz, `filelock` na trava do `.report.json` e `wcwidth` na largura da UI, com reserva só-stdlib) e tradução automática opt-in das letras (`lyrics_auto_translation=false` por padrão; sem tradução humana, a melhor letra ganha tradução do Google Tradutor web não oficial, com as linhas enviadas ao Google, COMMENT nomeando `tradução automática` e fail-open total). A **0.9.4** (2026-12-22) corrige a raiz dos contornos dos irmãos: `ajustar_caminho_total` não entra mais em laço infinito com componente multibyte com ponto em base longa (cada passo encolhe em caracteres, extensão curta de verdade como `.flac` continua preservada, sufixo longo depois do ponto é tratado como nome), `backup_sem_segredos` adota o contrato dos programas (`config.ini.backup.ini` ao lado do config, sufixo ` (2)` sem sobrescrever por criação exclusiva, `proxy`/`webhook_url`/`ntfy` redigidos, continuação multilinha virando `<redacted>` legível), `definir_no_texto` não apaga a opção recuada seguinte nem deixa continuação órfã, `resolver_colisao` respeita os 255 bytes com o sufixo ` (2)` e os truncadores respeitam o limite pedido. Confira sempre o PyPI antes de anunciar publicação.
 
+> **Na `main`, ainda não lançado** (conferido em 2026-12-24, head
+> `e169583`): fila única compartilhada com `adicionar`/`retry`/
+> Atalho em 32 caracteres ([[Fila-compartilhada]]), COMMENT com
+> categorias e endereço fixo (`ultra_core.comentario`),
+> desempenho dos outros modos, auditoria de Python futuro
+> (3.15t/3.16-dev, canário semanal/manual) com encoding UTF-8 de
+> subprocesso, e o workflow de changelog publicando artifact
+> `changelog-<tag>` com o `changelog.md` integral para a próxima
+> release. Nada disto está no PyPI: quem instala recebe a 0.9.4.
+
 As APIs estão na série 0.x e podem mudar entre versões menores. Consumidores devem declarar uma faixa compatível e conferir a versão publicada antes de atualizar.
 
 ## Histórico funcional registrado
