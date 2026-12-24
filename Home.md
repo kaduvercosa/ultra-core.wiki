@@ -10,16 +10,24 @@ pip install ultra-core
 
 Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda a matriz 3.10–3.15 em Ubuntu, 3.10/3.13 em Windows em push/PR e macOS arm64 só no semanal/manual). Versão publicada no PyPI: **0.9.4** (2026-12-22, release `v0.9.4`) — é ela que `pip install ultra-core` entrega hoje, já **com** o orquestrador `udl`/`ultra-dl`, home de logo `ULTRA`/`CORE` em `accent_color` e versão em cinza logo abaixo, `python3 -m ultra_core`, `udl search` perguntando a plataforma (Qobuz/Tidal/Ambos), painel LINKS segmentado, COMMENT destrinchado, desempenho medido (pool, executores dedicados, relatório com cache/coalescência e capa Apple com dedup/cache), cross-platform do núcleo (Windows/macOS/Linux/iOS/Termux, [[Cross-platform]]), caça a bugs do orquestrador/plataforma, utilidades puras (`httpx[http2,socks]`, `aiolimiter`/`filelock`/`wcwidth` em `ultra_core.utilidades`) e tradução automática opt-in das letras (`lyrics_auto_translation`, desligada por padrão), tudo da 0.9.3 publicada em 2026-12-22. A **0.9.4** corrige a raiz do `ajustar_caminho_total` multibyte (componente com ponto em base longa não entra mais em laço infinito; extensão curta de verdade continua preservada) e o contrato de backup sem segredos (`config.ini.backup.ini` ao lado do config, sufixo ` (2)` sem sobrescrever, `proxy`/`webhook_url`/`ntfy` e continuação multilinha redigidos) — veja [[Desenvolvimento e versões]]. Licença GPL-3.0-or-later.
 
-> **Na `main`, ainda não lançado** (conferido em 2026-12-24, head
-> `e169583`; quem instala do PyPI continua na 0.9.4): **fila única
+> **Na `master`, ainda não lançado** (conferido em 2026-12-24, head
+> `64987b6`; quem instala do PyPI continua na 0.9.4): **aviso de
+> demora** (`ultra_core.demora`, nenhuma espera muda — API em
+> [[Módulos#ultra_coredemora|Módulos]]); **fila única
 > compartilhada** `udl`/Qobuz/Tidal com `udl adicionar`, `retry`
 > baixando só o que faltou/falhou, Atalho em telas de até 32
-> caracteres e nome do conteúdo por qualquer porta
-> ([[Fila-compartilhada]]); **COMMENT com categorias e endereço
-> fixo** (`ultra_core.comentario`, 01–08); desempenho dos outros
-> modos (um parse, inventário único); auditoria de Python futuro
-> (3.15t/3.16-dev) e encoding UTF-8 de subprocesso. Nada disto está
-> no PyPI até a próxima versão publicada do núcleo e dos programas.
+> caracteres com **resultado só o resumo total da fila** e nome
+> do conteúdo por qualquer porta ([[Fila-compartilhada]]);
+> **COMMENT com categorias e endereço fixo**
+> (`ultra_core.comentario`, 01–08); desempenho dos outros modos
+> (um parse, inventário único); auditoria de Python futuro
+> (3.15t/3.16-dev) e encoding UTF-8 de subprocesso. No
+> repositório, a branch padrão é **`master`** (a `main` antiga
+> foi apagada), o Ruff mora num workflow só, todos os workflows
+> usam `actions/checkout@v7` e o Dependabot etiqueta com
+> `dependencies`/`github-actions`/`python` — ver
+> [[Desenvolvimento e versões]]. Nada disto está no PyPI até a
+> próxima versão publicada do núcleo e dos programas.
 >
 > Se você quer baixar música, instale o programa do serviço (`qobuz-dl-ultra` ou `tidal-dl-ultra`): ele traz o ultra-core como dependência e junto vem o comando único `udl` (desde a 0.9.2 do PyPI). Veja [[Instalação e uso]] e [[Orquestrador udl]].
 
@@ -41,6 +49,8 @@ Requer **Python 3.10 a 3.15** (a-Shell no iPhone/iPad roda 3.13; o CI testa toda
 | `ultra_core.auxiliares` | Tracklist, relatórios `.report.json` (cache validado por assinatura + coalescência de atualizações concorrentes, com fsync por chamada)/`report.html`, índice `collection_index.jsonl`, escrita atômica e preflight de diretórios. |
 | `ultra_core.http_cliente`, `ultra_core.http_resiliente` e `ultra_core.http_streaming` | Fábricas de clientes HTTP, repetição seletiva de requisições transitórias e GET com teto de tamanho abortado em streaming. |
 | `ultra_core.plataforma` e `ultra_core.cache` | *(desde a 0.9.3; caminho multibyte e backup sem segredos corrigidos na raiz na 0.9.4)* Pastas nativas de config/cache/dados por sistema com migração do legado, orçamento de caminho, colisão case-insensitive/NFC-NFD, Termux, console Windows UTF-8+VT; cache compartilhado com TTL (chave de credencial recusada). Veja [[Cross-platform]]. |
+| `ultra_core.demora` | *(na `master`, ainda não lançado)* Vigia de demora: nenhuma espera possível fica muda — linha viva aos 5 s, espera conhecida ≥ 4 s imediata, permanente `[!]` aos 30 s e no máximo 1/min, `sem dados há Xs` na barra sem bytes, heartbeat do Atalho ≤ 32 caracteres; API `configurar_demora`/`vigiar`/`vigiar_async`/`postfix_sem_dados`/`tela_espera_atalho`/`resumo_esperas`, ambiente `ULTRA_CORE_DEMORA=off|quiet|json`. Veja [[Módulos#ultra_coredemora|detalhes]]. |
+| `ultra_core.comentario` | *(na `master`, ainda não lançado)* COMMENT com categorias e endereço fixo (01–08): cada informação sempre no mesmo lugar, cabeçalho de categoria só no painel (não gravado na tag), slot vazio colapsa sem placeholder e notas do usuário na última categoria. |
 | `ultra_core.executores` | Executores de thread dedicados e limitados (`disco` 4, `sqlite` 2, `cpu` 2) para o trabalho síncrono do núcleo, fora do executor padrão dos programas. |
 
 Descrição, limites e APIs de cada área estão em [[Módulos]] (inclusive pool/backpressure/TaskGroup, [[Módulos#desempenho|desempenho medido]] (executores, relatório, capa dedup) e as primitivas de inspect/COMMENT/links). Algo não abriu, não clicou ou não instalou? Veja [[Solução de problemas]]. Instalação por dispositivo e opções de configuração estão em [[Instalação e uso]]. O comando único está em [[Orquestrador udl]]. Para integrar outro aplicativo, veja [[Adotar em outro serviço]].

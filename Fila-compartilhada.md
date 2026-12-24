@@ -1,6 +1,6 @@
 # Fila única compartilhada (udl, Qobuz e Tidal)
 
-> **Estado: `main`, ainda não lançado** (conferido em 2026-12-24).
+> **Estado: `master`, ainda não lançado** (conferido em 2026-12-24, head `64987b6`).
 > Quem instala do PyPI recebe o **ultra-core 0.9.4**, sem a fila
 > única; ela só chega na próxima versão publicada do núcleo e dos
 > programas. Fonte no repositório: `docs/wiki/Fila compartilhada.md`
@@ -57,7 +57,17 @@ udl dl "LINK" @fila          # link direto primeiro, depois a fila
   (banner com prefixo `Fila i/N ·` quando há mais de 1 link,
   resumo do link suprimido, JSON devolvido para agregar no resumo
   final único, com o programa em cada item).
-- O resultado devolvido ao Atalho é **só texto puro**; o JSON do
+- O resultado devolvido ao Atalho é **só o resumo total da
+  fila, em texto puro**: barra de progresso, aviso, erro e log
+  intermediários do programa dono não são repassados ao
+  stdout/stderr finais, qualquer que seja o tipo de conteúdo
+  (faixa, álbum, playlist ou vídeo); o progresso ao vivo
+  continua no banner e o terminal normal mantém os avisos.
+  Barra tqdm nunca vira motivo; motivo gravado/exibido sai sem
+  ANSI/traceback/URL com query/token; dedup e simulação no
+  Atalho não imprimem link cru/comando; instrução de instalação
+  entra inteira no resumo e erro fatal antes do resumo vira
+  texto final legível, nunca vazio. O JSON do
   programa dono é canal interno capturado e é lido mesmo com
   código de saída 1. Álbum parcial (ex.: 12/13 faixas prontas)
   aparece como parcial, com nome, faixa que faltou e motivo curto
@@ -120,4 +130,6 @@ Um Atalho único serve aos dois serviços por qualquer porta: o
 rápido adiciona com `python3 -m ultra_core adicionar "LINK"`
 (ou `python3 -m ultra_core.fila adicionar "LINK"`) e
 o Long Command baixa com `udl dl --atalho @fila` (ou o `dl --atalho
-@fila` de qualquer um dos programas).
+@fila` de qualquer um dos programas) e devolve só o resumo total
+da fila em texto puro, sem barra/aviso/log intermediário em
+stdout/stderr, qualquer que seja o tipo de conteúdo.

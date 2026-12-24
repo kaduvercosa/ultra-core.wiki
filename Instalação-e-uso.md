@@ -132,6 +132,7 @@ A migração reconhece chaves históricas como `default_quality` → `quality`, 
 - `ULTRA_CORE_MXM_TRADUCAO=off` desativa a tradução do Musixmatch, mas não a letra sincronizada original. O nome legado `QOBUZ_DL_MXM_TRADUCAO` continua aceito.
 - `ULTRA_CORE_MXM_ISRC=off` impede enviar ISRC ao Musixmatch. `QOBUZ_DL_MXM_ISRC` é o nome legado.
 - `ULTRA_CORE_SQLITE_WAL=0` desativa WAL nos bancos da biblioteca. `QOBUZ_DL_SQLITE_WAL` é aceito como nome legado.
+- `ULTRA_CORE_DEMORA=off|quiet|json` controla o aviso de demora (`ultra_core.demora`, **na `master`, ainda não lançado** — a 0.9.4 do PyPI não o traz): `off` desliga, `quiet` só avisa a partir de 60 s e `json` manda o evento só pelo canal de eventos, sem tocar o stdout. Sem a variável, o vigia padrão escreve em stderr respeitando `NO_COLOR`. Veja [[Módulos#ultra_coredemora|Módulos]].
 - Para a busca de capa, `VocabularioApple` fornece nomes de ambiente para modo estrito e diário de erros. O vocabulário neutro usa `ULTRA_APPLE_COVER_MATCH` e `ULTRA_APPLE_COVER_ERROS`; o consumidor pode injetar os nomes próprios.
 
 O núcleo não procura nem interpreta credenciais de conta. Aplicativos consumidores resolvem seus próprios arquivos de configuração e autenticação. Para outros serviços, veja [[Adotar em outro serviço]].

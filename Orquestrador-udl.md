@@ -110,14 +110,16 @@ Se o programa está instalado mas falha ao importar (dessincronia com o ultra-co
 - Comparação de qualidade real do mesmo álbum nos dois antes de baixar.
 - Histórico unificado de downloads a partir dos `.report.json` dos dois.
 
-## Fila única, adicionar e retry (main, ainda não lançado)
+## Fila única, adicionar e retry (master, ainda não lançado)
 
-Na `main` (ainda não no PyPI; a 0.9.4 publicada tem a fila
+Na `master` (ainda não no PyPI; a 0.9.4 publicada tem a fila
 unificada anterior do `udl`), a fila é **uma só** para `udl`,
 Qobuz e Tidal: qualquer porta (`udl`, `qobuz-dl`, `tidal-dl`,
 `python3 -m ultra_core.fila`) adiciona, lista e consome os mesmos
 itens, delegando cada link ao programa dono com o perfil gravado.
 `udl adicionar "LINK"` é atalho de `fila adicionar` e confirma com
 o nome do conteúdo; `udl retry` baixa de novo só o que
-faltou/falhou; o resultado do Atalho é só texto puro, em telas de
-até 32 caracteres. Detalhes em [[Fila-compartilhada]].
+faltou/falhou; o resultado do Atalho é **só o resumo total da
+fila em texto puro** (sem barra/aviso/log intermediário em
+stdout/stderr, qualquer que seja o tipo de conteúdo), em telas
+de até 32 caracteres. Detalhes em [[Fila-compartilhada]].

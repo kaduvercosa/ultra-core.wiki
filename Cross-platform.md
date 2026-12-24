@@ -1,12 +1,13 @@
 # Cross-platform (Windows, macOS, Linux, iOS e Termux)
 
-
-> Estado: o cross-platform do núcleo saiu na **0.9.3**, publicada
-> no PyPI em 2026-12-22. A **0.9.4**, também publicada no PyPI em
-> 2026-12-22 (release `v0.9.4`), corrige a raiz do caminho
-> multibyte (`ajustar_caminho_total` sem laço infinito com
-> componente multibyte com ponto em base longa) e do contrato de
-> backup sem segredos.
+> Estado: a **0.9.4 está publicada no PyPI** (2026-12-22, release
+> `v0.9.4`), com o cross-platform da 0.9.3, a correção da raiz
+> do caminho multibyte (`ajustar_caminho_total` sem laço
+> infinito com componente multibyte com ponto em base longa) e
+> do contrato de backup sem segredos. A `master` está à frente
+> e ainda não foi lançada (fila única/retry, Atalho só resumo,
+> aviso de demora, canário de Python futuro, artifact do
+> changelog); quem instala do PyPI recebe a 0.9.4.
 
 O núcleo trata todo sistema do mesmo jeito, divergindo só onde a
 plataforma impõe:
@@ -44,7 +45,14 @@ push/PR e macOS arm64 testa 3.10 e 3.13 só no semanal (segunda
 06:00 UTC) e no botão manual (`tests-crossplatform.yml`; os jobs
 macOS em PR ficavam na fila do GitHub e cancelavam sem rodar).
 iOS/a-Shell e Termux não têm matriz no CI: validação é no aparelho
-real.
+real. A delegação ao programa dono pede UTF-8 ao filho
+(`PYTHONIOENCODING=utf-8`) em vez de depender do locale cp1252 do
+Windows, e o CI não força UTF-8 (mascararia o comportamento real).
+Python futuro (3.15t sem GIL + 3.16-dev) está **ativo** desde
+2026-12-24 em `.github/workflows/python-futuro.yml` (terça
+06:00 UTC/manual, nunca em PR/push), idêntico ao modelo em
+`docs/ci-colavel/python-futuro.yml`; suporte declarado continua
+3.10–3.15.
 
 **Utilidades puras (na 0.9.3):** `httpx[http2,socks]`
 declarado (HTTP/2 e proxy `socks5://` sem instalar nada a mais) e
@@ -58,13 +66,14 @@ quando o pacote falta.
 Detalhe completo: `docs/CROSS-PLATFORM.md` no repositório. Veja
 também [[Instalação e uso]] e [[Desenvolvimento e versões]].
 
-## Fila única e Python futuro (main, ainda não lançado)
+## Na `master`, ainda não lançado
 
-Na `main` (ainda não no PyPI), a fila do `udl` vira a fila única
-compartilhada com Qobuz e Tidal — ver [[Fila-compartilhada]]. A
-delegação ao programa dono pede UTF-8 ao filho
-(`PYTHONIOENCODING=utf-8`) em vez de depender do locale cp1252 do
-Windows, e o CI não força UTF-8 (mascararia o comportamento real).
-O canário de Python futuro (3.15t sem GIL + 3.16-dev,
-`python-futuro.yml`) é semanal/manual; suporte declarado continua
-3.10–3.15.
+Na `master` (ainda não no PyPI; a branch padrão foi renomeada de
+`main` para `master` e a `main` antiga foi apagada), a fila do
+`udl` vira a fila única compartilhada com Qobuz e Tidal, com
+resultado do Atalho sendo só o resumo total da fila — ver
+[[Fila-compartilhada]]. O **aviso de demora**
+(`ultra_core.demora`) vale em todo sistema: linha viva aos 5 s,
+permanente aos 30 s, linha abreviada em tela estreita (< 60
+colunas, iPhone) e heartbeat do Atalho de até 32 caracteres —
+ver [[Módulos#ultra_coredemora|Módulos]].

@@ -125,6 +125,34 @@ A busca é opt-in no aplicativo consumidor. `lookup_by_isrc()` encontra IDs por 
 
 O núcleo não escolhe defaults, não lê configuração e não decide entre iOS, iCloud ou outro runtime. O consumidor resolve os caminhos e a política de fallback. Se a resolução do caminho preferido falhou antes de produzir um caminho, o consumidor pode passar `preferred=None` e a exceção em `preferred_error`; ainda fornece explicitamente o fallback. Veja o exemplo de integração em [[Adotar em outro serviço#preflight-do-diretório-de-downloads|preflight do diretório de downloads]]. Os testes offline em `tests/test_auxiliares_destinos.py` cobrem criação do destino, fallback e `reason`, causas de erro e remoção dos arquivos temporários, inclusive em chamadas concorrentes.
 
+## `ultra_core.demora`
+
+*(Na `master`, ainda não lançado — a 0.9.4 do PyPI não traz este módulo.)* Nenhuma espera possível fica muda. O vigia do núcleo — sem thread nova: tarefa no laço principal no caminho assíncrono, fatias de sono no síncrono, executor existente para o bloqueante — avisa com operação, serviço, item, tempo decorrido, tentativa, motivo em vocabulário fechado pt-BR e contagem para a próxima tentativa; **nunca** token, URL com código/query ou segredo.
+
+- **0–4 s:** nada. **Aos 5 s:** linha viva sobrescritível em TTY, 1×/s, rótulo em `accent_color` e resto na cor padrão do terminal.
+- **Espera conhecida ≥ 4 s** (Retry-After/cooldown/pausa): aviso imediato com contagem regressiva.
+- **Aos 30 s:** linha permanente `[!]`; depois no máximo 1/min, com fechamento curto ao terminar e resumo das esperas ≥ 30 s (`resumo_esperas()`).
+- **Paralelo:** um aviso agregado, sem repetir por item; barra sem bytes há 5 s ganha `sem dados há Xs` (`postfix_sem_dados(...)`).
+- **iPhone/tela estreita (< 60 colunas):** uma linha abreviada. **Não-TTY:** só permanentes, sem ANSI. **JSON:** stdout intocado, evento só no canal de eventos. **`quiet`:** nada até 60 s. **`NO_COLOR`/sem Unicode:** ASCII. **Login/QR:** espera do usuário não é demora incomum — sem permanente, com contagem de validade quando informada. **Atalho:** heartbeat em texto puro de até 32 caracteres (`tela_espera_atalho(...)`), sem linha extra no resultado.
+
+O núcleo já instrumenta o que controla: HTTP resiliente (retry/429/503/cooldown, inclusive letras), busca de capa Apple, semáforo/limitador do MusicBrainz, trava de arquivo, lock do relatório, SQLite da biblioteca, sonda `--version` e update do `udl`, backoff e batimento da fila. Os programas consumidores configuram a superfície uma vez e adaptam os modos deles (download, organize, hooks, watch/sync, login) com a mesma API:
+
+```python
+from ultra_core.demora import configurar_demora, vigiar, vigiar_async
+
+configurar_demora(accent=settings.accent_color, quiet=quiet, json_modo=json_modo, eventos=emitir_evento)
+async with vigiar_async("buscando capa", servico="Apple", item=album) as espera:
+    espera.atualizar(motivo="limite", tentativa=2, total_tentativas=4, proxima_em=30)
+with vigiar("executando hook", motivo="hook"):
+    ...
+```
+
+Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.9.4) ainda não tem este módulo: ele só chega na próxima versão publicada.
+
+## `ultra_core.comentario`
+
+*(Na `master`, ainda não lançado.)* COMMENT com categorias e endereço fixo: as informações da faixa ficam em 8 categorias numeradas (01–08), sempre no mesmo lugar a cada atualização — o cabeçalho de categoria aparece só no painel, não é gravado na tag; slot vazio colapsa sem placeholder e as notas do usuário ficam na última categoria (08). A exibição destrinchada continua a de [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links segmentados]].
+
 ## Desempenho
 
 Tudo medido offline e reproduzível em `benchmarks/bench_assincrono.py`; em download real quem manda continua sendo rede/disco — o ganho é overhead de lote, não velocidade de rede.
