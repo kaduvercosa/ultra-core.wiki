@@ -1,10 +1,10 @@
 # Cross-platform (Windows, macOS, Linux, iOS e Termux)
 
-> Estado: a **0.10.4 está publicada no PyPI** (2026-12-25,
-> release `v0.10.4`, progresso escalonado do Atalho no papel
-> do núcleo; a 0.10.3, também de 2026-12-25, trouxe o anel do
+> Estado: a **0.10.5 está publicada no PyPI** (2026-12-25,
+> release `v0.10.5`, buffer ordenado do Atalho no papel do
+> núcleo; a 0.10.3, também de 2026-12-25, trouxe o anel do
 > Atalho cumulativo). A `master` traz o mesmo código da
-> 0.10.4 — commits posteriores à tag são só documentação
+> 0.10.5 — commits posteriores à tag são só documentação
 > pós-release, sem nova versão. Com a API compartilhada de
 > FFmpeg da
 > 0.10.1 descrita abaixo e a restauração de handler de sinal

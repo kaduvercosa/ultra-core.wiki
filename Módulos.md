@@ -147,7 +147,7 @@ with vigiar("executando hook", motivo="hook"):
     ...
 ```
 
-Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.10.4 publicada) já tem este módulo.
+Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.10.5 publicada) já tem este módulo.
 
 ## `ultra_core.comentario`
 
@@ -155,7 +155,7 @@ Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTR
 
 ## `ultra_core.atalho` e `ultra_core.fila`
 
-*(Fila desde a 0.10.0 publicada; anel cumulativo na 0.10.3 e progresso escalonado na 0.10.4, ambas publicadas no PyPI.)* A fila única compartilhada mora em `ultra_core.fila` (uma fila só para `udl`/Qobuz/Tidal, adicionar com nome, retry baixando o que faltou, anel do Atalho cumulativo na rodada sem zerar entre links) e as primitivas de tela do Atalho em `ultra_core.atalho` (telas de até 32 caracteres, progresso escalonado `[01/10] Nome - Etapa` com etapa inteira e Pronta/Falha sem descarte; quem emite é o programa dono, inclusive delegado). Detalhes em [[Fila-compartilhada]].
+*(Fila desde a 0.10.0 publicada; anel cumulativo na 0.10.3, progresso escalonado na 0.10.4 e buffer ordenado por item na 0.10.5, todas publicadas no PyPI.)* A fila única compartilhada mora em `ultra_core.fila` (uma fila só para `udl`/Qobuz/Tidal, adicionar com nome, retry baixando o que faltou, anel do Atalho cumulativo na rodada sem zerar entre links) e as primitivas de tela do Atalho em `ultra_core.atalho` (telas de até 32 caracteres, progresso escalonado `[01/10] Nome - Etapa` com etapa inteira, buffer ordenado por item na ordem total (1 s por tela, sem intercalar/descartar) e Pronta/Falha na ordem do item; quem emite é o programa dono, inclusive delegado). Detalhes em [[Fila-compartilhada]].
 
 ## `ultra_core.ffmpeg`
 
