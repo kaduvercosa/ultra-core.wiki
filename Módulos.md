@@ -127,7 +127,7 @@ O núcleo não escolhe defaults, não lê configuração e não decide entre iOS
 
 ## `ultra_core.demora`
 
-*(Na `master`, ainda não lançado — a 0.9.4 do PyPI não traz este módulo.)* Nenhuma espera possível fica muda. O vigia do núcleo — sem thread nova: tarefa no laço principal no caminho assíncrono, fatias de sono no síncrono, executor existente para o bloqueante — avisa com operação, serviço, item, tempo decorrido, tentativa, motivo em vocabulário fechado pt-BR e contagem para a próxima tentativa; **nunca** token, URL com código/query ou segredo.
+*(Desde a 0.10.0 publicada no PyPI.)* Nenhuma espera possível fica muda. O vigia do núcleo — sem thread nova: tarefa no laço principal no caminho assíncrono, fatias de sono no síncrono, executor existente para o bloqueante — avisa com operação, serviço, item, tempo decorrido, tentativa, motivo em vocabulário fechado pt-BR e contagem para a próxima tentativa; **nunca** token, URL com código/query ou segredo.
 
 - **0–4 s:** nada. **Aos 5 s:** linha viva sobrescritível em TTY, 1×/s, rótulo em `accent_color` e resto na cor padrão do terminal.
 - **Espera conhecida ≥ 4 s** (Retry-After/cooldown/pausa): aviso imediato com contagem regressiva.
@@ -147,11 +147,19 @@ with vigiar("executando hook", motivo="hook"):
     ...
 ```
 
-Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.9.4) ainda não tem este módulo: ele só chega na próxima versão publicada.
+Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.10.4 publicada) já tem este módulo.
 
 ## `ultra_core.comentario`
 
-*(Na `master`, ainda não lançado.)* COMMENT com categorias e endereço fixo: as informações da faixa ficam em 8 categorias numeradas (01–08), sempre no mesmo lugar a cada atualização — o cabeçalho de categoria aparece só no painel, não é gravado na tag; slot vazio colapsa sem placeholder e as notas do usuário ficam na última categoria (08). A exibição destrinchada continua a de [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links segmentados]].
+*(Desde a 0.10.0 publicada no PyPI.)* COMMENT com categorias e endereço fixo: as informações da faixa ficam em 8 categorias numeradas (01–08), sempre no mesmo lugar a cada atualização — o cabeçalho de categoria aparece só no painel, não é gravado na tag; slot vazio colapsa sem placeholder e as notas do usuário ficam na última categoria (08). A exibição destrinchada continua a de [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links segmentados]].
+
+## `ultra_core.atalho` e `ultra_core.fila`
+
+*(Fila desde a 0.10.0 publicada; anel cumulativo na 0.10.3 e progresso escalonado na 0.10.4, ambas publicadas no PyPI.)* A fila única compartilhada mora em `ultra_core.fila` (uma fila só para `udl`/Qobuz/Tidal, adicionar com nome, retry baixando o que faltou, anel do Atalho cumulativo na rodada sem zerar entre links) e as primitivas de tela do Atalho em `ultra_core.atalho` (telas de até 32 caracteres, progresso escalonado `[01/10] Nome - Etapa` com etapa inteira e Pronta/Falha sem descarte; quem emite é o programa dono, inclusive delegado). Detalhes em [[Fila-compartilhada]].
+
+## `ultra_core.ffmpeg`
+
+*(Desde a 0.10.1 publicada no PyPI.)* Descoberta e sonda únicas de FFmpeg/ffprobe para os três programas: `ffmpeg_location` explícito (pasta ou arquivo) > `ULTRA_CORE_FFMPEG_LOCATION` > `$APPDIR/bin` > PATH seguro (sem cwd implícito nem entradas vazias), sonda de versão/encoders/filtros com cache e aviso nomeando o `~/Documents/bin/ffmpeg.wasm` do a-Shell, invisível para o Python. Falha vira motivo claro, nunca exceção nem "conteúdo corrompido".
 
 ## Desempenho
 

@@ -1,10 +1,24 @@
 # Fila única compartilhada (udl, Qobuz e Tidal)
 
-> **Estado: `master`, ainda não lançado** (conferido em 2026-12-24, head `64987b6`).
-> Quem instala do PyPI recebe o **ultra-core 0.9.4**, sem a fila
-> única; ela só chega na próxima versão publicada do núcleo e dos
-> programas. Fonte no repositório: `docs/wiki/Fila compartilhada.md`
-> (a página da wiki usa hífen, `Fila-compartilhada`, como as demais).
+> Estado: implementada no núcleo em 2026-12-23, incluída na
+> **0.10.0 publicada no PyPI** (2026-12-24) e presente na
+> **0.10.1 publicada** e **0.10.2 publicada** (2026-12-24),
+> com o mix do Tidal abaixo, **0.10.3 publicada**
+> (2026-12-25, anel do Atalho cumulativo na rodada: nunca zera
+> entre links da fila/direto/retry, base ao delegado em
+> `ULTRA_DL_FILA_ANEL=feito/total` com reserva de denominador
+> estável -- era o timeout do álbum pelo Atalho) e **0.10.4
+> publicada** (2026-12-25, release `v0.10.4`; a `master` traz
+> o mesmo código, só com documentação pós-release depois da
+> tag) trazendo o progresso
+> escalonado do Atalho no papel do núcleo (`[01/10] Nome -
+> Etapa`, letra como provedor + sincronia numa tela só
+> (`LRCRED - sincronizada`), etapa inteira, ≤ 32, Pronta/Falha
+> sem descarte; quem
+> emite é o dono delegado e o núcleo não sobrescreve o
+> andamento nem zera o anel). Os programas
+> irmãos adotam a mesma fila
+> nas fatias deles.
 
 Uma fila só para os três programas. Não existe fila "do Qobuz" nem
 "do Tidal": existe a fila, e cada item sabe qual programa é dono do
@@ -44,12 +58,14 @@ qobuz-dl dl --atalho @fila   # baixa os Qobuz e delega os Tidal
 tidal-dl dl --atalho @fila   # baixa os Tidal e delega os Qobuz
 udl fila baixar              # = qobuz-dl fila baixar = tidal-dl fila baixar
 udl dl "LINK" @fila          # link direto primeiro, depois a fila
+udl dl --atalho "LINK"       # direto: resumo total único, fila intocada
 ```
 
 ## Como o consumidor trata link do outro programa
 
 - A rodada segue a **ordem global** de chegada, Qobuz e Tidal
-  intercalados, um link por vez, com anel por link e `Fila i/N` no
+  intercalados, um link por vez, com anel cumulativo na rodada
+  (nunca zera entre links) e `Fila i/N` no
   título do banner só quando a rodada tem mais de 1 link
   (`Fila 1/1 ·` não informa e sai -- desenho de 32 caracteres).
 - Link do próprio programa: baixa nativamente. Link do outro: o
@@ -125,6 +141,62 @@ perfis. Link repetido entra uma vez só, na posição mais antiga;
 backup com marca de migradas. A migração só roda sem consumidor
 ativo, é idempotente e importa itens novos gravados na fila velha
 por uma versão antiga.
+
+## Mix do Tidal (desde a 0.10.2)
+
+Desde a 0.10.2 publicada no PyPI, URL
+de mix do Tidal -- `tidal.com/mix/<id>`,
+`tidal.com/browse/mix/<id>`, `listen.tidal.com/mix/<id>/u`,
+`tidal://mix/<id>` do app (normalizado p/ HTTPS ao delegar) e as
+formas sem esquema -- entra na fila como tipo próprio `mix`, com
+paridade de playlist: delega ao tidal-dl-ultra (terminal, direto,
+fila e retry), nome perguntado ao dono e gravado como
+`tidal:mix:<id>` sem mesclar com playlist de mesmo id, etiqueta
+`[ TIDAL · MIX ]` em adicionar/listar/nome e nos resumos do
+Atalho/retry, todos os nomes no resumo e álbum de dentro sem
+virar o nome do mix quando falta nome na raiz.
+
+## Download direto no Atalho (sem `@fila`)
+
+`udl dl --atalho LINK` (desde a 0.10.0 publicada no PyPI): sem `@fila`, o `--atalho` pode vir
+antes, entre ou depois dos links, misto Qobuz+Tidal inclusive, e o
+resultado é **um resumo total único** em texto puro com
+`Artista — Título` em sucesso, parcial, falha e já existia
+(ex.: `✓ [ TIDAL · ÁLBUM ] Artista — Disco · 13/13 prontas · 13
+novas`), com prontas/total, novas, já estavam, falhas, duração e
+todos os nomes de playlist/mix/artista -- nunca um resumo por programa.
+O direto **não consome pendentes** da fila: sucesso não enfileira,
+falha/parcial registra `.falhou` (sem duplicar o mesmo pedido:
+link+perfil+flags; mesmo link com outro perfil/flags é pedido
+distinto e ganha item próprio) para
+`udl retry` baixar só o que faltou, com perfil/flags do pedido
+preservados; `--simular` lista sem baixar nem consumir; programa
+ausente/quebrado vira bloco de falha com a instrução de
+instalação/reparo dentro do resumo (nunca stderr solto no Atalho) e
+os demais links seguem. O `udl retry` sem `--perfil` usa a config do perfil gravado no
+item (executável e flags extras dele) p/ delegar, validar,
+diagnosticar e simular. Playlist/mix/artista sem nome próprio no
+JSON preserva o nome conhecido (o álbum de dentro, mesmo único,
+não vira nome da coleção no cache/resumo) e login expirado traz
+`udl login --em <programa>` antes da recomendação de retry, sem
+duplicar instrução entre motivo do dono e erro gravado; com perfil
+efetivo o comando é `udl --perfil <nome> login --em <programa>`
+(executável e sessão do perfil, igual ao retry que volta a ele). Banner `Download i/N ·` só com mais de 1
+link (`ULTRA_DL_FILA_MODO=direto` p/ o dono); código 0 com JSON
+dizendo que faltou -- inclusive só contagens conhecidas de
+prontas abaixo do total (contagem completa, ou falta comprovada
+dentro de um álbum da playlist mesmo com outro item sem
+contagem), sem `ok: false`/`falhas`/`faltaram` -- conta como
+parcial/falha registrável p/ retry, não sucesso; soma parcial
+(item de playlist sem contagem) não marca concluída como falha,
+e prontas sem contagem completa são limite inferior ("pelo
+menos X prontas", nunca fração falsa nem falha total). Item sem perfil
+baixado numa rodada `--perfil <nome>` delega com esse perfil
+(mesmo destino efetivo do pedido com o perfil gravado: executa
+uma vez no perfil, nenhum pedido some sem executar). No
+terminal, sem `--atalho`, nada muda: repasse rico agrupado por
+programa. Com `@fila`, links diretos primeiro e depois a fila
+inteira, resumo único da fila.
 
 Um Atalho único serve aos dois serviços por qualquer porta: o
 rápido adiciona com `python3 -m ultra_core adicionar "LINK"`

@@ -1,13 +1,16 @@
 # Cross-platform (Windows, macOS, Linux, iOS e Termux)
 
-> Estado: a **0.9.4 está publicada no PyPI** (2026-12-22, release
-> `v0.9.4`), com o cross-platform da 0.9.3, a correção da raiz
-> do caminho multibyte (`ajustar_caminho_total` sem laço
-> infinito com componente multibyte com ponto em base longa) e
-> do contrato de backup sem segredos. A `master` está à frente
-> e ainda não foi lançada (fila única/retry, Atalho só resumo,
-> aviso de demora, canário de Python futuro, artifact do
-> changelog); quem instala do PyPI recebe a 0.9.4.
+> Estado: a **0.10.4 está publicada no PyPI** (2026-12-25,
+> release `v0.10.4`, progresso escalonado do Atalho no papel
+> do núcleo; a 0.10.3, também de 2026-12-25, trouxe o anel do
+> Atalho cumulativo). A `master` traz o mesmo código da
+> 0.10.4 — commits posteriores à tag são só documentação
+> pós-release, sem nova versão. Com a API compartilhada de
+> FFmpeg da
+> 0.10.1 descrita abaixo e a restauração de handler de sinal
+> sem atropelar troca feita dentro do bloco (callable,
+> `SIG_DFL` ou `SIG_IGN` anterior restaurado só se o handler
+> do bloco ainda estiver instalado).
 
 O núcleo trata todo sistema do mesmo jeito, divergindo só onde a
 plataforma impõe:
@@ -23,12 +26,24 @@ plataforma impõe:
   case-insensitive/NFC-NFD resolvida com sufixo.
 - **Linux**: XDG (`~/.config`, `~/.cache`) respeitado.
 - **iOS/a-Shell**: `Documents/.ultra-dl`, como sempre.
+- **FFmpeg/ffprobe** (API `ultra_core.ffmpeg` desde a 0.10.1
+  publicada no PyPI):
+  `ffmpeg_location` explícito (pasta/arquivo, chave comum do
+  `config.ini`) > `ULTRA_CORE_FFMPEG_LOCATION` > `$APPDIR/bin` >
+  PATH seguro sem cwd implícito do Windows, PATHEXT seguro e
+  batch via `cmd /d /s /c`; ffprobe ao lado; sonda
+  versão/encoders/filtros com cache. No a-Shell,
+  `~/Documents/bin/ffmpeg.wasm` tem prioridade no shell mas é
+  invisível para o Python: o programa avisa nomeando o nativo
+  que ele usa, ou explica a invisibilidade quando só há wasm.
 - **Termux**: detecção automática, config no HOME do app, download
   padrão em `~/storage/shared/Download` após `termux-setup-storage`.
 
 Migração do config antigo (`~/.config/ultra-dl`) é automática, uma
 vez, sem apagar a origem. `udl doctor --json` mostra o diagnóstico
-estruturado; `udl config backup` gera `config.ini.backup.ini` sem segredos (proxy/webhook/ntfy e continuação multilinha redigidos, sem sobrescrever backup anterior);
+estruturado; `udl config backup` gera `config.ini.backup.ini` sem
+segredos (proxy/webhook/ntfy e continuação multilinha redigidos,
+sem sobrescrever backup anterior);
 `udl fila rodar --tentativas N` repete item que falhou com espera
 crescente; notificação de fim de fila é opt-in
 (`udl config set notificar true`).
@@ -51,8 +66,11 @@ Windows, e o CI não força UTF-8 (mascararia o comportamento real).
 Python futuro (3.15t sem GIL + 3.16-dev) está **ativo** desde
 2026-12-24 em `.github/workflows/python-futuro.yml` (terça
 06:00 UTC/manual, nunca em PR/push), idêntico ao modelo em
-`docs/ci-colavel/python-futuro.yml`; suporte declarado continua
-3.10–3.15.
+`docs/ci-colavel/python-futuro.yml`. No desenvolvimento local, o
+`.pre-commit-config.yaml` (rev `v0.17.8`, piso `ruff>=0.17.8` do
+extra `dev`) roda `ruff-check --fix` + `ruff-format` a cada
+commit, em paridade com os programas; o CI segue com o Ruff mais
+novo sem pin.
 
 **Utilidades puras (na 0.9.3):** `httpx[http2,socks]`
 declarado (HTTP/2 e proxy `socks5://` sem instalar nada a mais) e
@@ -65,15 +83,3 @@ quando o pacote falta.
 
 Detalhe completo: `docs/CROSS-PLATFORM.md` no repositório. Veja
 também [[Instalação e uso]] e [[Desenvolvimento e versões]].
-
-## Na `master`, ainda não lançado
-
-Na `master` (ainda não no PyPI; a branch padrão foi renomeada de
-`main` para `master` e a `main` antiga foi apagada), a fila do
-`udl` vira a fila única compartilhada com Qobuz e Tidal, com
-resultado do Atalho sendo só o resumo total da fila — ver
-[[Fila-compartilhada]]. O **aviso de demora**
-(`ultra_core.demora`) vale em todo sistema: linha viva aos 5 s,
-permanente aos 30 s, linha abreviada em tela estreita (< 60
-colunas, iPhone) e heartbeat do Atalho de até 32 caracteres —
-ver [[Módulos#ultra_coredemora|Módulos]].

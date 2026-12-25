@@ -4,7 +4,7 @@ O `udl` (também `ultra-dl`) é o comando único dos programas ultra: ele reconh
 
 O comando mora no ultra-core como entry point opcional: os dois programas já dependem do núcleo, então o `udl` chega junto com ele, sem pacote novo. Importar a biblioteca (`import ultra_core`) não carrega a CLI. Sem o entry point no PATH (por exemplo, no a-Shell antes de reinstalar o pacote editável), `python3 -m ultra_core` abre a mesma CLI, com os mesmos comandos, flags e códigos de saída.
 
-> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21); a versão publicada atual é a **0.9.4** (2026-12-22, release `v0.9.4`). A 0.9.3 (2026-12-22) trouxe o cross-platform (pastas nativas, `doctor --json` expandido, `completion powershell`, `hooks exemplos`, `config backup` sem segredos, `fila rodar --tentativas N --espera S`) e as correções da caça a bugs; a 0.9.4 corrigiu a raiz do caminho multibyte e do contrato de backup sem segredos (`config.ini.backup.ini`, sufixo ` (2)` sem sobrescrever) — veja [[Cross-platform]] e [[Desenvolvimento e versões]].
+> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21); a versão publicada atual é a **0.10.4** (2026-12-25, release `v0.10.4`; a `master` traz o mesmo código, só com documentação pós-release depois da tag). A 0.10.0 reuniu fila única/retry/Atalho de 32 caracteres com resumo total único/COMMENT com categorias/aviso de demora; a 0.10.1 trouxe a API de FFmpeg; a 0.10.2, o mix do Tidal; a 0.10.3, o anel do Atalho cumulativo; a 0.10.4, o progresso escalonado do Atalho — veja [[Fila-compartilhada]], [[Cross-platform]] e [[Desenvolvimento e versões]].
 
 ## Home inicial
 
@@ -110,10 +110,11 @@ Se o programa está instalado mas falha ao importar (dessincronia com o ultra-co
 - Comparação de qualidade real do mesmo álbum nos dois antes de baixar.
 - Histórico unificado de downloads a partir dos `.report.json` dos dois.
 
-## Fila única, adicionar e retry (master, ainda não lançado)
+## Fila única, adicionar e retry (desde a 0.10.0 publicada)
 
-Na `master` (ainda não no PyPI; a 0.9.4 publicada tem a fila
-unificada anterior do `udl`), a fila é **uma só** para `udl`,
+Desde a 0.10.0 publicada no PyPI (anel cumulativo na 0.10.3 e
+progresso escalonado na 0.10.4, ambas publicadas), a fila é
+**uma só** para `udl`,
 Qobuz e Tidal: qualquer porta (`udl`, `qobuz-dl`, `tidal-dl`,
 `python3 -m ultra_core.fila`) adiciona, lista e consome os mesmos
 itens, delegando cada link ao programa dono com o perfil gravado.

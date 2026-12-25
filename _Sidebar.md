@@ -12,7 +12,7 @@
   * [[Módulos#ultra_corepool|Pool de downloads paralelos]]
   * [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links]]
   * [[Módulos#desempenho|Desempenho: pool, relatório, capa]]
-  * [[Módulos#ultra_coredemora|Aviso de demora (master)]]
+  * [[Módulos#ultra_coredemora|Aviso de demora]]
   * [[Módulos#ultra_coreauxiliares|Destinos de download]]
 * [[Adotar em outro serviço]]
   * [[Adotar em outro serviço#armazenamento-e-icloud|Armazenamento e iCloud]]
