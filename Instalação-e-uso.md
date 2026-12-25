@@ -74,7 +74,7 @@ gravar_tags(
 )
 ```
 
-Os formatos de tags aceitos são FLAC, MP3 e M4A/MP4. O padrão preserva tags existentes que não foram mencionadas; consulte [[Módulos#ultra_coretags|Tags]] para opções de remoção e mapeamentos.
+Os formatos de tags aceitos são FLAC, MP3 e M4A/MP4. O padrão preserva tags existentes que não foram mencionadas; consulte [Tags](/kaduvercosa/ultra-core/wiki/Módulos#ultra_coretags) para opções de remoção e mapeamentos.
 
 ### Letras sincronizadas
 
@@ -95,7 +95,7 @@ finally:
     engine.close()
 ```
 
-`LyricsEngine` só aceita letras sincronizadas. O consumidor entrega os dados disponíveis e decide se embute a letra e/ou grava o `.lrc`. Uma sessão HTTP externa, se injetada, continua pertencendo ao consumidor. A cascata, fontes e ressalvas estão em [[Módulos#ultra_coreletras|Letras]].
+`LyricsEngine` só aceita letras sincronizadas. O consumidor entrega os dados disponíveis e decide se embute a letra e/ou grava o `.lrc`. Uma sessão HTTP externa, se injetada, continua pertencendo ao consumidor. A cascata, fontes e ressalvas estão em [Letras](/kaduvercosa/ultra-core/wiki/Módulos#ultra_coreletras).
 
 ### Qualidade medida e ReplayGain
 
@@ -132,7 +132,7 @@ A migração reconhece chaves históricas como `default_quality` → `quality`, 
 - `ULTRA_CORE_MXM_TRADUCAO=off` desativa a tradução do Musixmatch, mas não a letra sincronizada original. O nome legado `QOBUZ_DL_MXM_TRADUCAO` continua aceito.
 - `ULTRA_CORE_MXM_ISRC=off` impede enviar ISRC ao Musixmatch. `QOBUZ_DL_MXM_ISRC` é o nome legado.
 - `ULTRA_CORE_SQLITE_WAL=0` desativa WAL nos bancos da biblioteca. `QOBUZ_DL_SQLITE_WAL` é aceito como nome legado.
-- `ULTRA_CORE_DEMORA=off|quiet|json` controla o aviso de demora (`ultra_core.demora`, desde a 0.10.0 publicada; presente na 0.10.4 do PyPI): `off` desliga, `quiet` só avisa a partir de 60 s e `json` manda o evento só pelo canal de eventos, sem tocar o stdout. Sem a variável, o vigia padrão escreve em stderr respeitando `NO_COLOR`. Veja [[Módulos#ultra_coredemora|Módulos]].
+- `ULTRA_CORE_DEMORA=off|quiet|json` controla o aviso de demora (`ultra_core.demora`, desde a 0.10.0 publicada; presente na 0.10.4 do PyPI): `off` desliga, `quiet` só avisa a partir de 60 s e `json` manda o evento só pelo canal de eventos, sem tocar o stdout. Sem a variável, o vigia padrão escreve em stderr respeitando `NO_COLOR`. Veja [Módulos](/kaduvercosa/ultra-core/wiki/Módulos#ultra_coredemora).
 - Para a busca de capa, `VocabularioApple` fornece nomes de ambiente para modo estrito e diário de erros. O vocabulário neutro usa `ULTRA_APPLE_COVER_MATCH` e `ULTRA_APPLE_COVER_ERROS`; o consumidor pode injetar os nomes próprios.
 
 O núcleo não procura nem interpreta credenciais de conta. Aplicativos consumidores resolvem seus próprios arquivos de configuração e autenticação. Para outros serviços, veja [[Adotar em outro serviço]].

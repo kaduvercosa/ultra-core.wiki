@@ -123,7 +123,7 @@ A busca é opt-in no aplicativo consumidor. `lookup_by_isrc()` encontra IDs por 
 
 `destinos` oferece `ensure_writable_directory()` e `prepare_download_directory()` para validar destinos de download já resolvidos pelo consumidor. A validação cria a pasta se necessário e faz uma escrita real em arquivo temporário exclusivo dentro dela; depois fecha e remove o arquivo. Não usa `os.access()` como substituto para escrita real. `prepare_download_directory()` tenta primeiro `preferred` e usa o `fallback` fornecido pelo aplicativo somente se o primeiro caminho falhar. Retorna `DownloadDirectory(path, fallback_used, reason)`; se nenhum caminho puder ser preparado, lança `DownloadDirectoryUnavailableError`, com as duas causas disponíveis.
 
-O núcleo não escolhe defaults, não lê configuração e não decide entre iOS, iCloud ou outro runtime. O consumidor resolve os caminhos e a política de fallback. Se a resolução do caminho preferido falhou antes de produzir um caminho, o consumidor pode passar `preferred=None` e a exceção em `preferred_error`; ainda fornece explicitamente o fallback. Veja o exemplo de integração em [[Adotar em outro serviço#preflight-do-diretório-de-downloads|preflight do diretório de downloads]]. Os testes offline em `tests/test_auxiliares_destinos.py` cobrem criação do destino, fallback e `reason`, causas de erro e remoção dos arquivos temporários, inclusive em chamadas concorrentes.
+O núcleo não escolhe defaults, não lê configuração e não decide entre iOS, iCloud ou outro runtime. O consumidor resolve os caminhos e a política de fallback. Se a resolução do caminho preferido falhou antes de produzir um caminho, o consumidor pode passar `preferred=None` e a exceção em `preferred_error`; ainda fornece explicitamente o fallback. Veja o exemplo de integração em [preflight do diretório de downloads](/kaduvercosa/ultra-core/wiki/Adotar-em-outro-serviço#preflight-do-diretório-de-downloads). Os testes offline em `tests/test_auxiliares_destinos.py` cobrem criação do destino, fallback e `reason`, causas de erro e remoção dos arquivos temporários, inclusive em chamadas concorrentes.
 
 ## `ultra_core.demora`
 
@@ -151,7 +151,7 @@ Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTR
 
 ## `ultra_core.comentario`
 
-*(Desde a 0.10.0 publicada no PyPI.)* COMMENT com categorias e endereço fixo: as informações da faixa ficam em 8 categorias numeradas (01–08), sempre no mesmo lugar a cada atualização — o cabeçalho de categoria aparece só no painel, não é gravado na tag; slot vazio colapsa sem placeholder e as notas do usuário ficam na última categoria (08). A exibição destrinchada continua a de [[Módulos#inspect-comment-e-links-segmentados|Inspect, COMMENT e links segmentados]].
+*(Desde a 0.10.0 publicada no PyPI.)* COMMENT com categorias e endereço fixo: as informações da faixa ficam em 8 categorias numeradas (01–08), sempre no mesmo lugar a cada atualização — o cabeçalho de categoria aparece só no painel, não é gravado na tag; slot vazio colapsa sem placeholder e as notas do usuário ficam na última categoria (08). A exibição destrinchada continua a de [Inspect, COMMENT e links segmentados](/kaduvercosa/ultra-core/wiki/Módulos#inspect-comment-e-links-segmentados).
 
 ## `ultra_core.atalho` e `ultra_core.fila`
 
@@ -165,7 +165,7 @@ Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTR
 
 Tudo medido offline e reproduzível em `benchmarks/bench_assincrono.py`; em download real quem manda continua sendo rede/disco — o ganho é overhead de lote, não velocidade de rede.
 
-- **Pool:** fila limitada interna (deque + futures) no lugar de `asyncio.Queue`, mesmos pontos de suspensão/cancelamento e contrato fatal — números na seção [[Módulos#ultra_corepool|pool]] acima.
+- **Pool:** fila limitada interna (deque + futures) no lugar de `asyncio.Queue`, mesmos pontos de suspensão/cancelamento e contrato fatal — números na seção [pool](/kaduvercosa/ultra-core/wiki/Módulos#ultra_corepool) acima.
 - **Executores dedicados:** o trabalho síncrono do núcleo saiu do executor padrão do asyncio (o mesmo que os programas usam para baixar/gravar) para três executores limitados e nomeados em `ultra_core.executores` — `disco` (4 threads: relatório, pastas do scan, diário da capa), `sqlite` (2: dedup e catálogo) e `cpu` (2: assinatura Pillow) — criados preguiçosamente (importar o núcleo não cria thread), reaproveitados entre event loops e preservando o `contextvars` de quem chama. Regra: função rodando num executor não deve esperar outra do **mesmo** executor.
 - **Relatório:** cache validado por assinatura + coalescência concorrente com fsync por chamada — 500 faixas de 7,28 s para 1,44 s sequencial e de 6,27 s para 44 ms concorrente (detalhes em `ultra_core.auxiliares` acima).
 - **Capa Apple (dedup):** pedidos idênticos em voo dividem uma busca, cache limitado por sessão, JSON/imagem em streaming com teto — 12 pedidos idênticos em paralelo de 12 GET + 12 HEAD para 1 + 1 (detalhes em `ultra_core.apple` acima).
