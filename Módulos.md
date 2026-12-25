@@ -65,7 +65,7 @@ A ordem de busca implementada é Qobuz, LrcRed, BetterLyrics, BiniLyrics, Musixm
 
 A pilha normaliza traduções TTML do BiniLyrics e de fontes afins, e combina traduções por linha. A tradução do Musixmatch é opcional e só entra quando passa verificações de idioma, completude e compatibilidade com a letra original. Uma tradução recusada não descarta a letra sincronizada original. Desde a 0.9.3, a tradução automática é opt-in e vem desligada (`lyrics_auto_translation=false` na tabela comum e em `OpcoesLetra`): ligada pelo usuário, só entra no ponto de entrega quando nenhuma fonte trouxe tradução humana (humana sempre vence, sem chamar o Google), usando o Google Tradutor web **não oficial** com as linhas da letra enviadas ao Google; original e tradução vão no mesmo timestamp, música já no idioma de destino não duplica, o COMMENT nomeia `tradução automática`, a automática não ganha o rank da humana (o retroativo pode trocá-la por uma humana depois) e qualquer falha/429 mantém só a original, sem travar o download. A sincronização por palavra é usada apenas quando solicitada; nem todos os players entendem LRC estendido.
 
-O motor pode embutir letra no metadata FLAC/MP3 ou gravar arquivo `.lrc` ao lado do áudio, conforme os argumentos `embed_lyrics` e `save_lrc`. Em MP3, substitui USLT alvo sem apagar o frame `UNSYNCEDLYRICS`. Ele não cria a pasta de downloads nem escolhe onde ela fica. Ver [[Instalação e uso]] para variáveis de ambiente e [[Adotar em outro serviço]] para o contrato de integração.
+Formato e local são independentes (0.10.6): `lyrics_format=lrc|ttml|ambos` e `lyrics_location=embutida|arquivo|ambos`, padrão `lrc`+`embutida`; `lyrics_word_sync` é independente e `lyrics_ttml=true` legado migra para ambos/ambos. LRC embutida é a principal intercalada (original/tradução no mesmo timestamp) + campo `LYRICS-<LANG>` só da tradução; TTML embutido vai em `LYRICS_TTML` com tradução `xml:lang` no `<head>`; arquivo é sidecar `.lrc`/`.ttml`. Destino fora da matriz nunca apaga o existente, e o retroativo `aplicar_derivados_letra(formato=..., local=...)` só acrescenta o que falta, sem rede. Em MP3, substitui USLT alvo sem apagar o frame `UNSYNCEDLYRICS`. Ele não cria a pasta de downloads nem escolhe onde ela fica. Ver [[Instalação e uso]] para variáveis de ambiente e [[Adotar em outro serviço]] para o contrato de integração.
 
 ## `ultra_core.http_resiliente`
 
@@ -147,7 +147,7 @@ with vigiar("executando hook", motivo="hook"):
     ...
 ```
 
-Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.10.5 publicada) já tem este módulo.
+Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTRA_CORE_DEMORA=off|quiet|json`. Nos testes, uma fixture autouse (`tests/conftest.py`) reinicia o vigia global antes e depois de cada teste e tira `ULTRA_CORE_DEMORA` do ambiente durante o teste — configuração de um teste (Atalho/quiet/JSON, limiar, escrita) não vaza para o seguinte. Quem instala do PyPI (0.10.6 publicada) já tem este módulo.
 
 ## `ultra_core.comentario`
 
@@ -155,7 +155,7 @@ Sem configurar, o vigia padrão escreve em stderr respeitando `NO_COLOR` e `ULTR
 
 ## `ultra_core.atalho` e `ultra_core.fila`
 
-*(Fila desde a 0.10.0 publicada; anel cumulativo na 0.10.3, progresso escalonado na 0.10.4 e buffer ordenado por item na 0.10.5, todas publicadas no PyPI.)* A fila única compartilhada mora em `ultra_core.fila` (uma fila só para `udl`/Qobuz/Tidal, adicionar com nome, retry baixando o que faltou, anel do Atalho cumulativo na rodada sem zerar entre links) e as primitivas de tela do Atalho em `ultra_core.atalho` (telas de até 32 caracteres, progresso escalonado `[01/10] Nome - Etapa` com etapa inteira, buffer ordenado por item na ordem total (1 s por tela, sem intercalar/descartar) e Pronta/Falha na ordem do item; quem emite é o programa dono, inclusive delegado). Detalhes em [[Fila-compartilhada]].
+*(Fila desde a 0.10.0 publicada; anel cumulativo na 0.10.3, progresso escalonado na 0.10.4 e buffer ordenado na 0.10.5, todas publicadas no PyPI.)* A fila única compartilhada mora em `ultra_core.fila` (uma fila só para `udl`/Qobuz/Tidal, adicionar com nome, retry baixando o que faltou, anel do Atalho cumulativo na rodada sem zerar entre links) e as primitivas de tela do Atalho em `ultra_core.atalho` (telas de até 32 caracteres, progresso escalonado `[01/10] Nome - Etapa` com etapa inteira e Pronta/Falha sem descarte; quem emite é o programa dono, inclusive delegado). Detalhes em [[Fila-compartilhada]].
 
 ## `ultra_core.ffmpeg`
 

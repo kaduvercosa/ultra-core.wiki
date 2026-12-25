@@ -4,7 +4,7 @@ O `udl` (também `ultra-dl`) é o comando único dos programas ultra: ele reconh
 
 O comando mora no ultra-core como entry point opcional: os dois programas já dependem do núcleo, então o `udl` chega junto com ele, sem pacote novo. Importar a biblioteca (`import ultra_core`) não carrega a CLI. Sem o entry point no PATH (por exemplo, no a-Shell antes de reinstalar o pacote editável), `python3 -m ultra_core` abre a mesma CLI, com os mesmos comandos, flags e códigos de saída.
 
-> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21); a versão publicada atual é a **0.10.5** (2026-12-25, release `v0.10.5`; a `master` traz o mesmo código, só com documentação pós-release depois da tag). A 0.10.0 reuniu fila única/retry/Atalho de 32 caracteres com resumo total único/COMMENT com categorias/aviso de demora; a 0.10.1 trouxe a API de FFmpeg; a 0.10.2, o mix do Tidal; a 0.10.3, o anel do Atalho cumulativo; a 0.10.4, o progresso escalonado do Atalho; a 0.10.5, o buffer ordenado por item — veja [[Fila-compartilhada]], [[Cross-platform]] e [[Desenvolvimento e versões]].
+> Estado: o orquestrador está **publicado** desde a 0.9.2 do PyPI (2026-12-21); a versão publicada atual é a **0.10.6** (2026-12-25, release `v0.10.6`; a `master` traz o mesmo código, só com documentação pós-release depois da tag). A 0.10.0 reuniu fila única/retry/Atalho de 32 caracteres com resumo total único/COMMENT com categorias/aviso de demora; a 0.10.1 trouxe a API de FFmpeg; a 0.10.2, o mix do Tidal; a 0.10.3, o anel do Atalho cumulativo; a 0.10.4, o progresso escalonado do Atalho; a 0.10.5, o buffer ordenado do Atalho; a 0.10.6, o formato/local das letras independentes com TTML — veja [[Fila-compartilhada]], [[Cross-platform]] e [[Desenvolvimento e versões]].
 
 ## Home inicial
 
@@ -113,7 +113,7 @@ Se o programa está instalado mas falha ao importar (dessincronia com o ultra-co
 ## Fila única, adicionar e retry (desde a 0.10.0 publicada)
 
 Desde a 0.10.0 publicada no PyPI (anel cumulativo na 0.10.3 e
-progresso escalonado na 0.10.4, ambas publicadas), a fila é
+progresso escalonado na 0.10.4 e buffer ordenado na 0.10.5, todas publicadas), a fila é
 **uma só** para `udl`,
 Qobuz e Tidal: qualquer porta (`udl`, `qobuz-dl`, `tidal-dl`,
 `python3 -m ultra_core.fila`) adiciona, lista e consome os mesmos

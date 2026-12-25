@@ -1,11 +1,18 @@
 # Cross-platform (Windows, macOS, Linux, iOS e Termux)
 
-> Estado: a **0.10.5 está publicada no PyPI** (2026-12-25,
-> release `v0.10.5`, buffer ordenado do Atalho no papel do
+> Página preparada para a wiki do ultra-core, espelhada em
+> `wiki-temp/Cross-platform.md` da branch `wiki-publicacao-temp`
+> quando o staging é recriado completo (10 páginas). Publicação
+> é manual: rodar o workflow **Publicar wiki**, que publica a
+> partir da branch temporária e a apaga após o sucesso (foi o
+> caminho da republicação completa na 0.10.4, em 2026-12-25).
+
+> Estado: a **0.10.6 está publicada** (formato/local das
+> letras no núcleo); quem instala do PyPI recebe a
+> **0.10.6 publicada** (2026-12-25, release `v0.10.6`; a
+> 0.10.5 trouxe o buffer ordenado do Atalho no papel do
 > núcleo; a 0.10.3, também de 2026-12-25, trouxe o anel do
-> Atalho cumulativo). A `master` traz o mesmo código da
-> 0.10.5 — commits posteriores à tag são só documentação
-> pós-release, sem nova versão. Com a API compartilhada de
+> Atalho cumulativo). Com a API compartilhada de
 > FFmpeg da
 > 0.10.1 descrita abaixo e a restauração de handler de sinal
 > sem atropelar troca feita dentro do bloco (callable,
